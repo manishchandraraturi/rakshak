@@ -1,0 +1,6 @@
+.godot/
+_external/
+*.tmp
+*.import
+__pycache__/
+ai/backend/.deps_installed

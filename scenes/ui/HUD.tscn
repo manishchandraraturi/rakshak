@@ -1,0 +1,810 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="sb_glass"]
+bg_color = Color(0.035, 0.055, 0.085, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.72, 0.92, 0.45)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+shadow_color = Color(0, 0, 0, 0.38)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="sb_topbar"]
+bg_color = Color(0.025, 0.042, 0.068, 0.92)
+border_width_bottom = 2
+border_color = Color(0.3, 0.78, 0.95, 0.55)
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="sb_chip"]
+bg_color = Color(0.08, 0.16, 0.22, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.7, 0.85, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="sb_banner"]
+bg_color = Color(0.3, 0.14, 0.03, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.72, 0.2, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="sb_button"]
+bg_color = Color(0.06, 0.1, 0.15, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.55, 0.72, 0.85)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 9.0
+content_margin_right = 9.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="sb_button_hover"]
+bg_color = Color(0.1, 0.19, 0.28, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.85, 1, 0.95)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 9.0
+content_margin_right = 9.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="sb_button_pressed"]
+bg_color = Color(0.04, 0.08, 0.12, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.9, 1, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+content_margin_left = 9.0
+content_margin_right = 9.0
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="sb_endpanel"]
+bg_color = Color(0.02, 0.035, 0.055, 0.97)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.7, 0.85, 0.85)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 26.0
+content_margin_right = 26.0
+content_margin_top = 20.0
+content_margin_bottom = 20.0
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="sb_unit"]
+bg_color = Color(0.08, 0.24, 0.14, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.21, 0.82, 0.5, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 7.0
+content_margin_right = 7.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="ZoneBadges" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Vignette" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Top" type="ColorRect" parent="Vignette"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 72.0
+color = Color(0.95, 0.1, 0.18, 0)
+mouse_filter = 2
+
+[node name="Bottom" type="ColorRect" parent="Vignette"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -72.0
+color = Color(0.95, 0.1, 0.18, 0)
+mouse_filter = 2
+
+[node name="Left" type="ColorRect" parent="Vignette"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_top = 72.0
+offset_right = 56.0
+offset_bottom = -72.0
+color = Color(0.95, 0.1, 0.18, 0)
+mouse_filter = 2
+
+[node name="Right" type="ColorRect" parent="Vignette"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -56.0
+offset_top = 72.0
+offset_bottom = -72.0
+color = Color(0.95, 0.1, 0.18, 0)
+mouse_filter = 2
+
+[node name="TopBar" type="PanelContainer" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 56.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("sb_topbar")
+
+[node name="TopRow" type="HBoxContainer" parent="TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleBlock" type="VBoxContainer" parent="TopBar/TopRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="TopBar/TopRow/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "RAKSHAK"
+
+[node name="Subtitle" type="Label" parent="TopBar/TopRow/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.76, 0.86, 1)
+theme_override_font_sizes/font_size = 9
+text = "AI CITY DISASTER COMMAND"
+
+[node name="MissionBlock" type="VBoxContainer" parent="TopBar/TopRow"]
+layout_mode = 2
+size_flags_vertical = 4
+custom_minimum_size = Vector2(138, 0)
+theme_override_constants/separation = 3
+
+[node name="MissionLabel" type="Label" parent="TopBar/TopRow/MissionBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "MISSION  02:00"
+horizontal_alignment = 1
+
+[node name="MissionProgress" type="ProgressBar" parent="TopBar/TopRow/MissionBlock"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 6)
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="WeatherPill" type="PanelContainer" parent="TopBar/TopRow"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("sb_chip")
+
+[node name="WeatherLabel" type="Label" parent="TopBar/TopRow/WeatherPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "CALM"
+vertical_alignment = 1
+
+[node name="WaterBlock" type="VBoxContainer" parent="TopBar/TopRow"]
+layout_mode = 2
+size_flags_vertical = 4
+custom_minimum_size = Vector2(110, 0)
+theme_override_constants/separation = 3
+
+[node name="WaterLabel" type="Label" parent="TopBar/TopRow/WaterBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.82, 0.95, 1)
+theme_override_font_sizes/font_size = 11
+text = "WATER  0.0 m"
+horizontal_alignment = 1
+
+[node name="WaterGauge" type="ProgressBar" parent="TopBar/TopRow/WaterBlock"]
+layout_mode = 2
+custom_minimum_size = Vector2(104, 6)
+max_value = 3.0
+value = 0.0
+show_percentage = false
+
+[node name="AlertBadge" type="PanelContainer" parent="TopBar/TopRow"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("sb_chip")
+
+[node name="AlertLabel" type="Label" parent="TopBar/TopRow/AlertBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 0.55, 1)
+theme_override_font_sizes/font_size = 11
+text = "LOW"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="TopBar/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AIPill" type="PanelContainer" parent="TopBar/TopRow"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("sb_chip")
+
+[node name="AILabel" type="Label" parent="TopBar/TopRow/AIPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.55, 0.62, 1)
+theme_override_font_sizes/font_size = 11
+text = "AI: CONNECTING"
+vertical_alignment = 1
+
+[node name="AlertBanner" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 62.0
+offset_right = 300.0
+offset_bottom = 94.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("sb_banner")
+
+[node name="AlertText" type="Label" parent="AlertBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.62, 1)
+theme_override_font_sizes/font_size = 12
+text = "AI PREDICTION"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ZonePanel" type="PanelContainer" parent="."]
+offset_left = 12.0
+offset_top = 66.0
+offset_right = 306.0
+offset_bottom = 120.0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("sb_glass")
+
+[node name="ZoneBody" type="VBoxContainer" parent="ZonePanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ZoneHeader" type="HBoxContainer" parent="ZonePanel/ZoneBody"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ZoneBadge" type="Label" parent="ZonePanel/ZoneBody/ZoneHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "ZONE INTEL"
+
+[node name="ZoneName" type="Label" parent="ZonePanel/ZoneBody/ZoneHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.92, 0.98, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+vertical_alignment = 1
+
+[node name="EmptyBlock" type="VBoxContainer" parent="ZonePanel/ZoneBody"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="EmptyHint" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.82, 0.9, 1)
+theme_override_font_sizes/font_size = 11
+text = "Click any zone marker or press 1-9 to inspect"
+
+[node name="LegendGrid" type="GridContainer" parent="ZonePanel/ZoneBody/EmptyBlock"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 4
+
+[node name="LegLow" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.21, 0.82, 0.5, 1)
+theme_override_font_sizes/font_size = 11
+text = "● Low (<30%)"
+
+[node name="LegMod" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.79, 0.3, 1)
+theme_override_font_sizes/font_size = 11
+text = "● Moderate (30-59%)"
+
+[node name="LegHigh" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.54, 0.24, 1)
+theme_override_font_sizes/font_size = 11
+text = "● High (60-84%)"
+
+[node name="LegCrit" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.23, 0.32, 1)
+theme_override_font_sizes/font_size = 11
+text = "● Critical (85%+)"
+
+[node name="LegFlood" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.74, 0.97, 1)
+theme_override_font_sizes/font_size = 11
+text = "● Flooded"
+
+[node name="LegOff" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.59, 0.64, 1)
+theme_override_font_sizes/font_size = 11
+text = "● AI Off"
+
+[node name="DetailBlock" type="VBoxContainer" parent="ZonePanel/ZoneBody"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="RiskRow" type="HBoxContainer" parent="ZonePanel/ZoneBody/DetailBlock"]
+layout_mode = 2
+
+[node name="RiskTitle" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/RiskRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.75, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "AI RISK"
+
+[node name="Spacer" type="Control" parent="ZonePanel/ZoneBody/DetailBlock/RiskRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RiskValue" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/RiskRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "n/a"
+
+[node name="RiskGauge" type="ProgressBar" parent="ZonePanel/ZoneBody/DetailBlock"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 8)
+max_value = 100.0
+value = 0.0
+show_percentage = false
+
+[node name="StatsGrid" type="GridContainer" parent="ZonePanel/ZoneBody/DetailBlock"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 3
+
+[node name="RiskClassLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_font_sizes/font_size = 11
+text = "Class: -"
+
+[node name="WaterDepthLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_font_sizes/font_size = 11
+text = "Depth: 0.00"
+
+[node name="DrainageLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_font_sizes/font_size = 11
+text = "Drainage: 0%"
+
+[node name="ElevationLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_font_sizes/font_size = 11
+text = "Elevation: 0%"
+
+[node name="RoadStatusLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_font_sizes/font_size = 11
+text = "Road: OPEN"
+
+[node name="IncidentLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_font_sizes/font_size = 11
+text = "Incident: none"
+
+[node name="FloodEtaLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
+theme_override_font_sizes/font_size = 11
+text = "Flood ETA: -"
+
+[node name="AIActionLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "RECOMMEND: Monitor"
+
+[node name="ZoneButtons" type="HBoxContainer" parent="ZonePanel/ZoneBody/DetailBlock"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnCloseRoad" type="Button" parent="ZonePanel/ZoneBody/DetailBlock/ZoneButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[C] Close/Reopen"
+
+[node name="BtnDispatch" type="Button" parent="ZonePanel/ZoneBody/DetailBlock/ZoneButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[E] Dispatch"
+
+[node name="IncidentPanel" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 66.0
+offset_right = -12.0
+offset_bottom = 180.0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("sb_glass")
+
+[node name="IncidentBody" type="VBoxContainer" parent="IncidentPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="IncidentTitle" type="Label" parent="IncidentPanel/IncidentBody"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "INCIDENT QUEUE"
+
+[node name="IncidentList" type="RichTextLabel" parent="IncidentPanel/IncidentBody"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+theme_override_colors/default_color = Color(0.84, 0.9, 0.96, 1)
+theme_override_font_sizes/normal_font_size = 11
+text = "No active incidents"
+
+[node name="Divider" type="HSeparator" parent="IncidentPanel/IncidentBody"]
+layout_mode = 2
+
+[node name="ForecastTitle" type="Label" parent="IncidentPanel/IncidentBody"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "AI PREDICTION FEED"
+
+[node name="ForecastList" type="RichTextLabel" parent="IncidentPanel/IncidentBody"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+theme_override_colors/default_color = Color(0.84, 0.9, 0.96, 1)
+theme_override_font_sizes/normal_font_size = 11
+text = "All zones stable"
+
+[node name="BottomBar" type="PanelContainer" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -52.0
+mouse_filter = 0
+theme_override_styles/panel = SubResource("sb_topbar")
+
+[node name="ControlRow" type="HBoxContainer" parent="BottomBar"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="RescueGroup" type="HBoxContainer" parent="BottomBar/ControlRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 5
+
+[node name="RescueTitle" type="Label" parent="BottomBar/ControlRow/RescueGroup"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.76, 0.88, 1)
+theme_override_font_sizes/font_size = 10
+text = "UNITS"
+vertical_alignment = 1
+
+[node name="Unit1" type="PanelContainer" parent="BottomBar/ControlRow/RescueGroup"]
+custom_minimum_size = Vector2(36, 26)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("sb_unit")
+
+[node name="Label" type="Label" parent="BottomBar/ControlRow/RescueGroup/Unit1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.95, 0.6, 1)
+theme_override_font_sizes/font_size = 11
+text = "+ U1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit2" type="PanelContainer" parent="BottomBar/ControlRow/RescueGroup"]
+custom_minimum_size = Vector2(36, 26)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("sb_unit")
+
+[node name="Label" type="Label" parent="BottomBar/ControlRow/RescueGroup/Unit2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.95, 0.6, 1)
+theme_override_font_sizes/font_size = 11
+text = "+ U2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Unit3" type="PanelContainer" parent="BottomBar/ControlRow/RescueGroup"]
+custom_minimum_size = Vector2(36, 26)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("sb_unit")
+
+[node name="Label" type="Label" parent="BottomBar/ControlRow/RescueGroup/Unit3"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.95, 0.6, 1)
+theme_override_font_sizes/font_size = 11
+text = "+ U3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="BottomBar/ControlRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BtnToggleAI" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(104, 32)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[T] AI ON/OFF"
+
+[node name="BtnCloseRoad" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(104, 32)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[C] Close Road"
+
+[node name="BtnDispatch" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(126, 32)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[E] Dispatch Rescue"
+
+[node name="BtnPause" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(74, 32)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[P] Pause"
+
+[node name="BtnRestart" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(84, 32)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[R] Restart"
+
+[node name="BtnStorm" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(106, 32)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[SPACE] Storm"
+
+[node name="BtnFullscreen" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(110, 32)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[F11] Fullscreen"
+
+[node name="BtnMute" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(74, 32)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[M] Mute"
+
+[node name="EndScreen" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="EndScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.005, 0.012, 0.02, 0.82)
+
+[node name="SummaryPanel" type="PanelContainer" parent="EndScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -330.0
+offset_top = -240.0
+offset_right = 330.0
+offset_bottom = 240.0
+theme_override_styles/panel = SubResource("sb_endpanel")
+
+[node name="SummaryBody" type="VBoxContainer" parent="EndScreen/SummaryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="GradeLabel" type="Label" parent="EndScreen/SummaryPanel/SummaryBody"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_font_sizes/font_size = 46
+text = "S"
+horizontal_alignment = 1
+
+[node name="SummaryTitle" type="Label" parent="EndScreen/SummaryPanel/SummaryBody"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "MISSION DEBRIEF"
+horizontal_alignment = 1
+
+[node name="Summary" type="Label" parent="EndScreen/SummaryPanel/SummaryBody"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.88, 0.93, 0.99, 1)
+theme_override_font_sizes/font_size = 14
+text = "MISSION COMPLETE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnRestart" type="Button" parent="EndScreen/SummaryPanel/SummaryBody"]
+custom_minimum_size = Vector2(220, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "Restart  [R]"

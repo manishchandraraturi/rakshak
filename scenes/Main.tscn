@@ -1,0 +1,78 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/game_manager.gd" id="1_manager"]
+[ext_resource type="PackedScene" path="res://scenes/city/Nagar01.tscn" id="2_city"]
+[ext_resource type="Script" path="res://scripts/simulation/flood_simulator.gd" id="3_flood"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/simulation/zone_manager.gd" id="5_zone"]
+[ext_resource type="Script" path="res://scripts/city/citizens.gd" id="6_citizens"]
+[ext_resource type="Script" path="res://scripts/city/emergency_vehicles.gd" id="7_emergency"]
+[ext_resource type="Script" path="res://scripts/city/traffic.gd" id="8_traffic"]
+[ext_resource type="Script" path="res://scripts/audio/audio_manager.gd" id="9_audio"]
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.68, 0.85, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 3
+tonemap_exposure = 1.0
+glow_enabled = true
+glow_intensity = 0.25
+glow_bloom = 0.03
+glow_hdr_threshold = 1.15
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.18
+adjustment_saturation = 1.35
+fog_enabled = false
+fog_light_color = Color(0.14, 0.2, 0.28, 1)
+fog_light_energy = 0.5
+fog_density = 0.0
+fog_aerial_perspective = 0.08
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_manager")
+
+[node name="Nagar01" parent="." instance=ExtResource("2_city")]
+
+[node name="FloodSimulator" type="Node3D" parent="."]
+script = ExtResource("3_flood")
+
+[node name="ZoneManager" type="Node3D" parent="."]
+script = ExtResource("5_zone")
+
+[node name="Citizens" type="Node3D" parent="."]
+script = ExtResource("6_citizens")
+
+[node name="Traffic" type="Node3D" parent="."]
+script = ExtResource("8_traffic")
+
+[node name="EmergencyVehicles" type="Node3D" parent="."]
+script = ExtResource("7_emergency")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.707107, 0, -0.707107, -0.41082, 0.82106, -0.41082, 0.57535, 0.57943, 0.57535, 58, 70, 58)
+projection = 1
+current = true
+size = 106.0
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0, 0.5, 0.383022, 0.642788, -0.663414, -0.321394, 0.766044, 0.55667, 0, 30, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 0.95
+shadow_enabled = true
+shadow_opacity = 0.65
+
+[node name="RimLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.469472, 0, -0.882948, -0.240736, 0.961262, -0.128, 0.848, 0.28, 0.4492, 0, 30, 0)
+light_color = Color(0.52, 0.74, 1, 1)
+light_energy = 0.1
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="AudioManager" type="Node" parent="."]
+script = ExtResource("9_audio")
