@@ -1,12 +1,12 @@
 shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+render_mode blend_mix, cull_disabled, depth_draw_never;
 
-// Rich deep turquoise/teal canal water with subtle ripples and crisp edge foam.
+// Natural deep slate-teal canal water with subtle Fresnel reflection and ripples.
 
-uniform vec4 deep_color : source_color = vec4(0.043, 0.373, 0.471, 1.0);    // #0b5f78
-uniform vec4 shallow_color : source_color = vec4(0.055, 0.455, 0.565, 1.0); // #0e7490
-uniform vec4 foam_color : source_color = vec4(0.76, 0.93, 0.96, 1.0);
-uniform float speed = 0.65;
+uniform vec4 deep_color : source_color = vec4(0.055, 0.227, 0.290, 1.0);    // #0e3a4a
+uniform vec4 shallow_color : source_color = vec4(0.086, 0.306, 0.388, 1.0); // #164e63
+uniform vec4 foam_color : source_color = vec4(0.66, 0.76, 0.79, 1.0);
+uniform float speed = 0.55;
 
 varying vec3 world_pos;
 
@@ -15,25 +15,30 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 p = world_pos.xz * 0.24;
+	vec2 p = world_pos.xz * 0.28;
 	float t = TIME * speed;
 
-	float wave = sin(p.x * 3.8 + t * 1.4) * 0.5 + 0.5;
-	wave += sin(p.y * 3.1 - t * 1.1) * 0.35;
-	wave += sin((p.x + p.y * 1.4) * 2.1 + t * 1.9) * 0.25;
-	wave = clamp(wave / 1.1, 0.0, 1.0);
+	float w1 = sin(p.x * 3.6 + t * 1.3);
+	float w2 = sin(p.y * 2.9 - t * 1.1);
+	float w3 = sin((p.x + p.y * 1.3) * 2.4 + t * 1.7);
+	float wave = clamp((w1 * 0.4 + w2 * 0.35 + w3 * 0.25) * 0.5 + 0.5, 0.0, 1.0);
 
-	// Crisp foam along north (-70.1) and south (-57.9) canal embankments.
+	// Subtle shoreline foam near embankments (-57.9 and -70.1).
 	float dist_south = abs(world_pos.z + 57.9);
 	float dist_north = abs(world_pos.z + 70.1);
 	float edge_dist = min(dist_south, dist_north);
-	float foam_band = 1.0 - smoothstep(0.05, 0.65 + 0.15 * sin(world_pos.x * 0.6 + t), edge_dist);
+	float foam_band = 1.0 - smoothstep(0.05, 0.55 + 0.12 * sin(world_pos.x * 0.55 + t), edge_dist);
 
-	float glint = pow(max(sin(p.x * 10.0 + t * 2.4) * sin(p.y * 8.0 - t * 2.0), 0.0), 18.0);
+	vec3 n = normalize(vec3(cos(p.x * 3.6 + t * 1.3) * 0.08, 1.0, cos(p.y * 2.9 - t * 1.1) * 0.08));
+	NORMAL = (VIEW_MATRIX * vec4(n, 0.0)).xyz;
 
+	float fresnel = pow(1.0 - clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0), 3.0);
 	vec3 color = mix(deep_color.rgb, shallow_color.rgb, wave);
-	color = mix(color, foam_color.rgb, clamp(foam_band * 0.55 + glint * 0.35, 0.0, 0.8));
+	color = mix(color, vec3(0.45, 0.58, 0.66), fresnel * 0.32);
+	color = mix(color, foam_color.rgb, foam_band * 0.35);
 
 	ALBEDO = color;
+	ROUGHNESS = 0.18;
+	SPECULAR = 0.65;
 	ALPHA = 0.88;
 }

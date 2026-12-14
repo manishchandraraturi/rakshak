@@ -10,6 +10,9 @@ const ROAD_Z: Array[float] = [-51.2, -25.6, 0.0, 25.6, 51.2]
 const ROAD_Y: float = 0.128
 const SIDEWALK_Y: float = 0.224
 const SIDEWALK_OFFSET: float = 2.62
+const LANE_OFFSET: float = 1.05
+const CORNER_PULLBACK: float = 2.4
+const CORNER_STEPS: int = 5
 const BARRIER_STOP_DIST: float = 4.4
 
 const ZONE_NODE_MAP: Dictionary = {
@@ -243,12 +246,70 @@ static func find_path(start_id: String, goal_id: String, blocked_zones: Dictiona
 	return path
 
 
-static func build_curve_from_nodes(node_ids: Array[String]) -> Curve3D:
+static func build_curve_from_nodes(node_ids: Array[String], lane_offset: float = LANE_OFFSET) -> Curve3D:
 	ensure_built()
 	var curve := Curve3D.new()
-	for id in node_ids:
-		curve.add_point(node_pos(id))
+	var pts := build_lane_waypoints(node_ids, lane_offset)
+	for p in pts:
+		curve.add_point(p)
 	return curve
+
+
+static func right_of(dir: Vector3) -> Vector3:
+	return Vector3(-dir.z, 0.0, dir.x)
+
+
+static func build_turn_arc(center: Vector3, d_in: Vector3, d_out: Vector3,
+		lane_offset: float = LANE_OFFSET) -> Array[Vector3]:
+	var r_in := right_of(d_in)
+	var r_out := right_of(d_out)
+	var p_in := center - d_in * CORNER_PULLBACK + r_in * lane_offset
+	var p_out := center + d_out * CORNER_PULLBACK + r_out * lane_offset
+	var p_ctrl := center + r_in * lane_offset + r_out * lane_offset
+	var pts: Array[Vector3] = []
+	for step in range(CORNER_STEPS + 1):
+		var t := float(step) / float(CORNER_STEPS)
+		var omt := 1.0 - t
+		var pt := omt * omt * p_in + 2.0 * omt * t * p_ctrl + t * t * p_out
+		pt.y = ROAD_Y
+		pts.append(pt)
+	return pts
+
+
+static func build_lane_waypoints(node_ids: Array[String], lane_offset: float = LANE_OFFSET) -> Array[Vector3]:
+	ensure_built()
+	var out: Array[Vector3] = []
+	if node_ids.is_empty():
+		return out
+	if node_ids.size() == 1:
+		out.append(node_pos(node_ids[0]))
+		return out
+
+	for i in range(node_ids.size()):
+		var cur := node_pos(node_ids[i])
+		if i == 0:
+			var d := (node_pos(node_ids[1]) - cur)
+			d.y = 0.0
+			d = d.normalized()
+			out.append(cur + right_of(d) * lane_offset)
+		elif i == node_ids.size() - 1:
+			var d := (cur - node_pos(node_ids[i - 1]))
+			d.y = 0.0
+			d = d.normalized()
+			out.append(cur + right_of(d) * lane_offset)
+		else:
+			var d_in := (cur - node_pos(node_ids[i - 1]))
+			var d_out := (node_pos(node_ids[i + 1]) - cur)
+			d_in.y = 0.0
+			d_out.y = 0.0
+			d_in = d_in.normalized()
+			d_out = d_out.normalized()
+			if d_in.dot(d_out) > 0.9:
+				out.append(cur + right_of(d_out) * lane_offset)
+			else:
+				for p in build_turn_arc(cur, d_in, d_out, lane_offset):
+					out.append(p)
+	return out
 
 
 # --- Sidewalk Graph Queries ------------------------------------------------

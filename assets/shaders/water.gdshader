@@ -1,13 +1,12 @@
 shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+render_mode blend_mix, cull_disabled, depth_draw_never;
 
-// Storm flood water for Compatibility renderer: deep storm teal-blue with
-// rolling ripple bands and subtle foam crests (no pale white blowout).
+// Realistic murky monsoon floodwater (#3b4f56) with subtle foam crests.
 
-uniform vec4 deep_color : source_color = vec4(0.031, 0.231, 0.298, 1.0);    // #083b4c
-uniform vec4 shallow_color : source_color = vec4(0.055, 0.410, 0.510, 1.0); // #0e6982
-uniform vec4 foam_color : source_color = vec4(0.68, 0.86, 0.90, 1.0);
-uniform float alpha_base = 0.72;
+uniform vec4 deep_color : source_color = vec4(0.153, 0.212, 0.235, 1.0);    // #27363c
+uniform vec4 shallow_color : source_color = vec4(0.231, 0.310, 0.337, 1.0); // #3b4f56
+uniform vec4 foam_color : source_color = vec4(0.62, 0.69, 0.71, 1.0);
+uniform float alpha_base = 0.74;
 uniform float flow_speed = 0.55;
 
 varying vec3 world_pos;
@@ -25,13 +24,11 @@ void fragment() {
 	float ripple = (rise + fall) * 0.25 + 0.5;
 
 	vec3 color = mix(deep_color.rgb, shallow_color.rgb, ripple);
-
-	float crest = smoothstep(0.62, 0.84, ripple);
-	color = mix(color, foam_color.rgb, crest * 0.28);
-
-	float sparkle = pow(max(sin(p.x * 6.0 + t * 2.0) * sin(p.y * 7.0 - t * 1.6), 0.0), 20.0);
-	color += foam_color.rgb * sparkle * 0.18;
+	float crest = smoothstep(0.66, 0.88, ripple);
+	color = mix(color, foam_color.rgb, crest * 0.25);
 
 	ALBEDO = color;
+	ROUGHNESS = 0.25;
+	SPECULAR = 0.5;
 	ALPHA = clamp(alpha_base + crest * 0.08, 0.62, 0.86);
 }

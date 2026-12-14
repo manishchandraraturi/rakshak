@@ -1,9 +1,10 @@
 extends Node3D
 class_name Traffic
 
-## Ambient traffic: vehicles drive strictly along the RoadNetwork centerline
-## waypoint graph at ROAD_Y, stopping before closed barriers / flooded roads
-## or rerouting onto open streets. Never crosses lawns or buildings.
+## Ambient traffic: vehicles drive strictly in right-hand lanes along the
+## RoadNetwork waypoint graph at ROAD_Y, rounding intersections via smooth
+## Bezier arcs and stopping before closed barriers or flooded roads.
+## All GLB vehicle models face -Z forward, so rotation.y = atan2(-dx, -dz).
 
 const KIT: float = 3.2
 
@@ -62,20 +63,45 @@ func _spawn(index: int, model_path: String, start_id: String, speed: float) -> v
 	var next_id := nbs[_rng.randi_range(0, nbs.size() - 1)] if not nbs.is_empty() else start_id
 	var start_pos := RoadNetwork.node_pos(start_id)
 	var next_pos := RoadNetwork.node_pos(next_id)
-	var t := _rng.randf_range(0.1, 0.7)
-	node.position = start_pos.lerp(next_pos, t)
 	var dir := next_pos - start_pos
 	dir.y = 0.0
-	if dir.length_squared() > 0.001:
-		node.rotation.y = atan2(dir.x, dir.z)
+	var d_norm := dir.normalized() if dir.length_squared() > 0.001 else Vector3.FORWARD
+	var lane_shift := RoadNetwork.right_of(d_norm) * RoadNetwork.LANE_OFFSET
+
+	var t := _rng.randf_range(0.15, 0.65)
+	node.position = start_pos.lerp(next_pos, t) + lane_shift
+	node.position.y = RoadNetwork.ROAD_Y
+	node.rotation.y = atan2(-d_norm.x, -d_norm.z)
+
+	var after_id := _pick_next_node(next_id, start_id)
+	var queue := _build_approach_queue(start_id, next_id, after_id)
 
 	_vehicles.append({
 		"node": node,
 		"prev_id": start_id,
-		"curr_id": start_id,
-		"next_id": next_id,
+		"curr_id": next_id,
+		"next_id": after_id,
+		"queue": queue,
+		"tangent": d_norm,
 		"speed": speed,
 	})
+
+
+func _build_approach_queue(from_id: String, at_id: String, to_id: String) -> Array[Vector3]:
+	var p_from := RoadNetwork.node_pos(from_id)
+	var p_at := RoadNetwork.node_pos(at_id)
+	var p_to := RoadNetwork.node_pos(to_id)
+	var d_in := p_at - p_from
+	d_in.y = 0.0
+	var d_out := p_to - p_at
+	d_out.y = 0.0
+	if d_in.length_squared() < 0.001 or d_out.length_squared() < 0.001:
+		return [p_at]
+	d_in = d_in.normalized()
+	d_out = d_out.normalized()
+	if d_in.dot(d_out) > 0.9:
+		return [p_at + RoadNetwork.right_of(d_out) * RoadNetwork.LANE_OFFSET]
+	return RoadNetwork.build_turn_arc(p_at, d_in, d_out, RoadNetwork.LANE_OFFSET)
 
 
 func _is_node_blocked(node_id: String) -> bool:
@@ -117,37 +143,45 @@ func _process(delta: float) -> void:
 			continue
 
 		var curr_id := String(vehicle["curr_id"])
-		var next_id := String(vehicle["next_id"])
-		if next_id == curr_id:
-			next_id = _pick_next_node(curr_id, String(vehicle["prev_id"]))
-			vehicle["next_id"] = next_id
-			if next_id == curr_id:
+		var prev_id := String(vehicle["prev_id"])
+		var queue: Array = vehicle["queue"]
+
+		# Stop cleanly before a closed/flooded intersection node.
+		if _is_node_blocked(curr_id):
+			var center_dist := Vector2(
+				RoadNetwork.node_pos(curr_id).x - node.position.x,
+				RoadNetwork.node_pos(curr_id).z - node.position.z
+			).length()
+			if center_dist <= RoadNetwork.BARRIER_STOP_DIST + 0.6:
 				continue
 
-		var target := RoadNetwork.node_pos(next_id)
+		if queue.is_empty():
+			var next_id := String(vehicle["next_id"])
+			if next_id == curr_id or _is_node_blocked(next_id):
+				next_id = _pick_next_node(curr_id, prev_id)
+				if next_id == curr_id:
+					continue
+			var after_id := _pick_next_node(next_id, curr_id)
+			vehicle["prev_id"] = curr_id
+			vehicle["curr_id"] = next_id
+			vehicle["next_id"] = after_id
+			vehicle["queue"] = _build_approach_queue(curr_id, next_id, after_id)
+			queue = vehicle["queue"]
+
+		var target: Vector3 = queue[0]
 		var direction := target - node.position
 		direction.y = 0.0
 		var dist := direction.length()
+		var speed := float(vehicle["speed"])
 
-		# If the upcoming node is closed/flooded, stop cleanly before the barrier.
-		if _is_node_blocked(next_id):
-			if dist <= RoadNetwork.BARRIER_STOP_DIST + 0.6:
-				# If still close to curr_id, try rerouting from curr_id instead of sitting stuck.
-				var curr_dist := node.position.distance_to(RoadNetwork.node_pos(curr_id))
-				if curr_dist < 1.2:
-					var alt := _pick_next_node(curr_id, next_id)
-					if alt != curr_id and alt != next_id:
-						vehicle["next_id"] = alt
-				continue
-
-		if dist < 0.45:
+		if dist <= maxf(0.18, speed * delta):
 			node.position = target
-			vehicle["prev_id"] = curr_id
-			vehicle["curr_id"] = next_id
-			vehicle["next_id"] = _pick_next_node(next_id, curr_id)
+			node.position.y = RoadNetwork.ROAD_Y
+			queue.pop_front()
 			continue
 
-		var speed: float = float(vehicle["speed"])
-		node.position += direction.normalized() * minf(speed * delta, dist)
+		var d_norm := direction.normalized()
+		node.position += d_norm * minf(speed * delta, dist)
 		node.position.y = RoadNetwork.ROAD_Y
-		node.rotation.y = atan2(direction.x, direction.z)
+		node.rotation.y = atan2(-d_norm.x, -d_norm.z)
+		vehicle["tangent"] = d_norm

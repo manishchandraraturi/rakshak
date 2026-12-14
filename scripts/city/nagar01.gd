@@ -26,15 +26,15 @@ const CANAL_SOUTH: float = -57.6
 const CANAL_WATER_Y: float = -0.62
 const PROMENADE_Z: float = -56.0
 
-const EARTH_COLOR := Color("#7a4f32")
-const EARTH_DARK := Color("#5c3a24")
-const CANAL_BED_COLOR := Color("#083b4c")
-const STONE_COLOR := Color("#d8d2c4")
-const WALL_COLOR := Color("#a59e90")
+const EARTH_COLOR := Color("#5a4636")
+const EARTH_DARK := Color("#3e3228")
+const CANAL_BED_COLOR := Color("#0e3a4a")
+const STONE_COLOR := Color("#b9b2a4")
+const WALL_COLOR := Color("#7c776e")
 
-const GRASS_MAIN := Color("#3d8b37")
-const GRASS_DARK := Color("#347a2f")
-const GRASS_LIGHT := Color("#4fa146")
+const GRASS_MAIN := Color("#4b6b3c")
+const GRASS_DARK := Color("#446236")
+const GRASS_LIGHT := Color("#567846")
 
 const RESIDENTIAL_MODELS: Array[String] = [
 	"cidade/residencial/casa_simples",
@@ -64,9 +64,16 @@ var _rng := RandomNumberGenerator.new()
 var _rotors: Array[Node3D] = []
 var _x_lines: Array[float] = []
 var _z_lines: Array[float] = []
+var _asphalt_materials: Array[StandardMaterial3D] = []
+var _tex_grass: Texture2D
+var _tex_asphalt: Texture2D
+var _tex_concrete: Texture2D
+var _tex_plaster: Texture2D
+var _tex_soil: Texture2D
 
 
 func _ready() -> void:
+	_load_textures()
 	_rng.seed = seed_value
 	for i in range(COLS + 1):
 		_x_lines.append(_road_x(i))
@@ -127,17 +134,51 @@ func _build_island() -> void:
 			CANAL_BED_COLOR)
 
 
+func _load_textures() -> void:
+	_tex_grass = load("res://assets/textures/grass_detail.png") as Texture2D
+	_tex_asphalt = load("res://assets/textures/asphalt_detail.png") as Texture2D
+	_tex_concrete = load("res://assets/textures/concrete_detail.png") as Texture2D
+	_tex_plaster = load("res://assets/textures/plaster_detail.png") as Texture2D
+	_tex_soil = load("res://assets/textures/soil_detail.png") as Texture2D
+
+
+func set_storm_wetness(amount: float) -> void:
+	var w := clampf(amount, 0.0, 1.0)
+	var dry_col := Color("#2a2e33")
+	var wet_col := Color("#1a1e23")
+	var col := dry_col.lerp(wet_col, w)
+	var rough := lerpf(0.92, 0.36, w)
+	for mat in _asphalt_materials:
+		if mat != null:
+			mat.albedo_color = col
+			mat.roughness = rough
+
+
 func _slab(node_name: String, spot: Vector3, box_size: Vector3, color: Color) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = box_size
 	var instance := MeshInstance3D.new()
 	instance.name = node_name
 	instance.mesh = mesh
-	instance.material_override = _flat(color)
+	var mat := _flat(color)
+	if node_name.begins_with("Diorama") and _tex_soil != null:
+		_apply_triplanar(mat, _tex_soil, 0.16)
+	elif (node_name.begins_with("Promenade") or node_name.begins_with("Canal")) and _tex_concrete != null:
+		_apply_triplanar(mat, _tex_concrete, 0.22)
+	instance.material_override = mat
 	instance.position = spot
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(instance)
 	return instance
+
+
+func _apply_triplanar(material: StandardMaterial3D, tex: Texture2D, scale: float) -> void:
+	if tex == null:
+		return
+	material.albedo_texture = tex
+	material.uv1_triplanar = true
+	material.uv1_world_triplanar = true
+	material.uv1_scale = Vector3(scale, scale, scale)
 
 
 func _flat(color: Color) -> StandardMaterial3D:
@@ -757,42 +798,75 @@ func _tune_shared_materials(mesh: Mesh, grass_variant: String = "") -> void:
 			"grama":
 				material.albedo_color = grass_color
 				material.roughness = 0.95
+				_apply_triplanar(material, _tex_grass, 0.24)
 			"terra":
 				material.albedo_color = EARTH_COLOR
 				material.roughness = 0.95
+				_apply_triplanar(material, _tex_soil, 0.22)
 			"asfalto":
-				material.albedo_color = Color("#2b3038")
+				material.albedo_color = Color("#2a2e33")
 				material.roughness = 0.92
+				_apply_triplanar(material, _tex_asphalt, 0.30)
+				if not _asphalt_materials.has(material):
+					_asphalt_materials.append(material)
 			"piso":
-				material.albedo_color = Color("#d8d2c4")
+				material.albedo_color = Color("#b9b2a4")
 				material.roughness = 0.92
+				_apply_triplanar(material, _tex_concrete, 0.28)
 			"concreto":
-				material.albedo_color = Color("#e0dad0")
+				material.albedo_color = Color("#c6bfb2")
 				material.roughness = 0.90
+				_apply_triplanar(material, _tex_concrete, 0.28)
 			"concreto_escuro":
-				material.albedo_color = Color("#8c867a")
+				material.albedo_color = Color("#827d73")
 				material.roughness = 0.92
 			"parede":
-				material.albedo_color = Color("#f4f1e8")
+				material.albedo_color = Color("#d8cfc0")
 				material.roughness = 0.88
+				_apply_triplanar(material, _tex_plaster, 0.26)
+			"creme":
+				material.albedo_color = Color("#d2c7b4")
+				material.roughness = 0.88
+				_apply_triplanar(material, _tex_plaster, 0.26)
+			"telhado_vermelho", "vermelho":
+				material.albedo_color = Color("#a65e44")
+				material.roughness = 0.86
+			"telhado_azul", "azul":
+				material.albedo_color = Color("#4f7a7d")
+				material.roughness = 0.84
+			"rosa", "flor_rosa":
+				material.albedo_color = Color("#b57c74")
+				material.roughness = 0.88
+			"areia", "bege":
+				material.albedo_color = Color("#c7a97b")
+				material.roughness = 0.90
+			"cinza":
+				material.albedo_color = Color("#8f8d88")
+				material.roughness = 0.88
+			"metal":
+				material.albedo_color = Color("#8f8d88")
+				material.metallic = 0.35
+				material.roughness = 0.55
+			"vidro", "vidro_escuro":
+				material.roughness = 0.18
 			"amarelo":
-				material.albedo_color = Color("#f5c518")
-				material.roughness = 0.65
+				material.albedo_color = Color("#d4a72c")
+				material.roughness = 0.78
 				material.emission_enabled = false
 			"verde":
-				material.albedo_color = Color("#43a047")
+				material.albedo_color = Color("#4e7d3c")
 				material.roughness = 0.92
 			"verde_escuro", "verde_garrafa":
-				material.albedo_color = Color("#2e7d32")
+				material.albedo_color = Color("#3f6b35")
 				material.roughness = 0.92
 			"folha":
-				material.albedo_color = Color("#7cb342")
+				material.albedo_color = Color("#6b8e4e")
 				material.roughness = 0.92
 			"flor_amarela":
-				material.albedo_color = Color("#e5a918")
-				material.roughness = 0.85
+				material.albedo_color = Color("#c9a23f")
+				material.roughness = 0.86
 			"madeira_escura", "marrom":
-				material.albedo_color = Color("#6d4c41")
+				material.albedo_color = Color("#5c4332")
 				material.roughness = 0.92
 
 

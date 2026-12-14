@@ -11,16 +11,17 @@ const SPAWN_MIN := 6.0
 const SPAWN_MAX := 10.0
 const MAX_INCIDENTS := 5
 
-const CALM_LIGHT := Color(1.0, 0.95, 0.86)
-const STORM_LIGHT := Color(0.54, 0.68, 0.90)
-const CALM_SKY_TOP := Color("#1e6ec7")
-const CALM_SKY_HORIZON := Color("#7ec0f5")
-const STORM_SKY_TOP := Color("#172136")
-const STORM_SKY_HORIZON := Color("#2e4159")
-const CALM_AMBIENT := Color(0.55, 0.68, 0.85)
-const STORM_AMBIENT := Color(0.32, 0.42, 0.58)
-const STORM_FOG := Color(0.14, 0.20, 0.28)
+const CALM_LIGHT := Color(1.0, 0.94, 0.84)
+const STORM_LIGHT := Color(0.54, 0.66, 0.82)
+const CALM_SKY_TOP := Color("#4a7fb5")
+const CALM_SKY_HORIZON := Color("#d7e3ee")
+const STORM_SKY_TOP := Color("#1b2635")
+const STORM_SKY_HORIZON := Color("#3a4a5c")
+const CALM_AMBIENT := Color(0.55, 0.65, 0.78)
+const STORM_AMBIENT := Color(0.30, 0.38, 0.50)
+const STORM_FOG := Color(0.16, 0.22, 0.30)
 
+@onready var nagar01: Node3D = $Nagar01
 @onready var flood_simulator: FloodSimulator = $FloodSimulator
 @onready var zone_manager: ZoneManager = $ZoneManager
 @onready var citizens: Citizens = $Citizens
@@ -148,18 +149,18 @@ func _setup_light_and_environment() -> void:
 	if _light != null:
 		_light.rotation_degrees = Vector3(-43, -34, 0)
 		_light.light_color = CALM_LIGHT
-		_light.light_energy = 0.95
+		_light.light_energy = 1.05
 		_light.shadow_enabled = true
-		_light.shadow_opacity = 0.65
+		_light.shadow_opacity = 0.55
 		_light.shadow_bias = 0.035
-		_light.shadow_blur = 1.2
+		_light.shadow_blur = 1.5
 		_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		_light.directional_shadow_max_distance = 280.0
 	_rim_light = get_node_or_null("RimLight") as DirectionalLight3D
 	if _rim_light != null:
 		_rim_light.rotation_degrees = Vector3(-16, 148, 0)
-		_rim_light.light_color = Color(0.48, 0.70, 0.96)
-		_rim_light.light_energy = 0.10
+		_rim_light.light_color = Color(0.55, 0.72, 0.92)
+		_rim_light.light_energy = 0.12
 		_rim_light.shadow_enabled = false
 
 	var world_environment := get_node_or_null("WorldEnvironment") as WorldEnvironment
@@ -173,8 +174,8 @@ func _setup_light_and_environment() -> void:
 	_sky_material.sky_top_color = CALM_SKY_TOP
 	_sky_material.sky_horizon_color = CALM_SKY_HORIZON
 	_sky_material.sky_curve = 0.16
-	_sky_material.ground_horizon_color = Color("#6eb2eb")
-	_sky_material.ground_bottom_color = Color("#182c42")
+	_sky_material.ground_horizon_color = Color("#b8cbe0")
+	_sky_material.ground_bottom_color = Color("#1e2d3d")
 	_sky_material.sun_angle_max = 18.0
 	var sky := Sky.new()
 	sky.sky_material = _sky_material
@@ -183,29 +184,31 @@ func _setup_light_and_environment() -> void:
 	_environment.sky = sky
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_environment.ambient_light_color = CALM_AMBIENT
-	_environment.ambient_light_energy = 0.35
+	_environment.ambient_light_energy = 0.38
 	_environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	_environment.tonemap_exposure = 1.0
 	_environment.fog_enabled = false
 	_environment.fog_light_color = STORM_FOG
 	_environment.fog_light_energy = 0.5
 	_environment.fog_density = 0.0
-	_environment.fog_aerial_perspective = 0.08
+	_environment.fog_aerial_perspective = 0.06
 	_environment.glow_enabled = true
-	_environment.glow_intensity = 0.25
-	_environment.glow_bloom = 0.03
-	_environment.glow_hdr_threshold = 1.15
+	_environment.glow_intensity = 0.12
+	_environment.glow_bloom = 0.02
+	_environment.glow_hdr_threshold = 1.25
 	_environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	_environment.adjustment_enabled = true
 	_environment.adjustment_brightness = 1.0
-	_environment.adjustment_contrast = 1.18
-	_environment.adjustment_saturation = 1.35
+	_environment.adjustment_contrast = 1.08
+	_environment.adjustment_saturation = 1.08
 
 
-## Calm vibrant sky fades into a deep indigo-grey monsoon storm, with lightning.
+## Natural daylight fades into a deep monsoon slate storm, with wet-road sheen & lightning.
 func _update_mood(delta: float) -> void:
 	var target := 1.0 if flood_simulator.rain_intensity > 0.0 else 0.0
 	_storm = move_toward(_storm, target, delta * 0.55)
+	if nagar01 != null and nagar01.has_method("set_storm_wetness"):
+		nagar01.set_storm_wetness(_storm)
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 5.5, 0.0)
 	elif _storm > 0.55:
@@ -217,17 +220,17 @@ func _update_mood(delta: float) -> void:
 	if _light != null:
 		_light.light_color = CALM_LIGHT.lerp(STORM_LIGHT, _storm).lerp(Color(0.86, 0.92, 1.0),
 				_flash * 0.65)
-		_light.light_energy = lerpf(0.95, 0.45, _storm) + _flash * 1.5
+		_light.light_energy = lerpf(1.05, 0.45, _storm) + _flash * 1.4
 	if _rim_light != null:
-		_rim_light.light_energy = lerpf(0.10, 0.42, _storm)
+		_rim_light.light_energy = lerpf(0.12, 0.38, _storm)
 	if _environment == null:
 		return
 	_environment.ambient_light_color = CALM_AMBIENT.lerp(STORM_AMBIENT, _storm)
-	_environment.ambient_light_energy = lerpf(0.35, 0.42, _storm) + _flash * 0.35
+	_environment.ambient_light_energy = lerpf(0.38, 0.42, _storm) + _flash * 0.30
 	_environment.fog_enabled = _storm > 0.02
 	_environment.fog_light_color = STORM_FOG
-	_environment.fog_density = lerpf(0.0, 0.0038, _storm)
-	_environment.fog_aerial_perspective = lerpf(0.0, 0.08, _storm)
+	_environment.fog_density = lerpf(0.0, 0.0035, _storm)
+	_environment.fog_aerial_perspective = lerpf(0.0, 0.06, _storm)
 	if _sky_material != null:
 		_sky_material.sky_top_color = CALM_SKY_TOP.lerp(STORM_SKY_TOP, _storm).lerp(
 				Color("#cad8f0"), _flash * 0.65)
@@ -588,13 +591,13 @@ func _animate_rescue(zone) -> void:
 		return
 	vehicle.name = "RescueVehicle"
 	vehicle.scale = Vector3.ONE * 3.2
-	vehicle.rotation.y = PI
+	vehicle.rotation.y = 0.0
 
 	var light := OmniLight3D.new()
 	light.light_color = Color("#ff2b3a")
 	light.light_energy = 1.4
 	light.omni_range = 12.0
-	light.position = Vector3(0.0, 2.0, 0.0)
+	light.position = Vector3(0.0, 2.0, -0.55)
 	vehicle.add_child(light)
 
 	var blocked := {}
@@ -861,14 +864,14 @@ func _flood_eta(zone) -> String:
 	if not ai_enabled:
 		return "AI off"
 	if flood_simulator.water_level >= zone.flood_threshold:
-		return "FLOODED"
+		return "Flooded"
 	if flood_simulator.rain_intensity <= 0.0:
-		return "No rain"
+		return "Rising soon" if zone.risk >= 0.45 else "Pre-storm watch"
 	var rate := flood_simulator.rain_intensity * 0.075
 	if rate <= 0.0:
 		return "-"
 	var seconds: float = (float(zone.flood_threshold) - flood_simulator.water_level) / rate
-	return "~%ds" % int(ceil(maxf(seconds, 0.0)))
+	return "Flood ETA: ~%ds" % int(ceil(maxf(seconds, 0.0)))
 
 
 func _forecast_text() -> String:
@@ -902,7 +905,7 @@ func _forecast_text() -> String:
 			color = "#ff8a3d"
 		elif zone.risk >= 0.3:
 			color = "#f2c94c"
-		lines.append("[color=%s]%s  %s  %d%% %s — Flood %s[/color]" % [
+		lines.append("[color=%s]%s  %s  %d%% %s — %s[/color]" % [
 				color, zone.zone_id, ZoneManager.risk_class(zone.risk).to_upper(),
 				risk_pct, arrow, eta])
 	# Store current risks for trend detection next poll.

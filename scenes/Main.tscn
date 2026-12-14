@@ -13,23 +13,23 @@
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 2
 ambient_light_source = 2
-ambient_light_color = Color(0.55, 0.68, 0.85, 1)
-ambient_light_energy = 0.35
+ambient_light_color = Color(0.55, 0.65, 0.78, 1)
+ambient_light_energy = 0.38
 tonemap_mode = 3
 tonemap_exposure = 1.0
 glow_enabled = true
-glow_intensity = 0.25
-glow_bloom = 0.03
-glow_hdr_threshold = 1.15
+glow_intensity = 0.12
+glow_bloom = 0.02
+glow_hdr_threshold = 1.25
 adjustment_enabled = true
 adjustment_brightness = 1.0
-adjustment_contrast = 1.18
-adjustment_saturation = 1.35
+adjustment_contrast = 1.08
+adjustment_saturation = 1.08
 fog_enabled = false
-fog_light_color = Color(0.14, 0.2, 0.28, 1)
+fog_light_color = Color(0.16, 0.22, 0.3, 1)
 fog_light_energy = 0.5
 fog_density = 0.0
-fog_aerial_perspective = 0.08
+fog_aerial_perspective = 0.06
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_manager")
@@ -59,15 +59,16 @@ size = 106.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, 0, 0.5, 0.383022, 0.642788, -0.663414, -0.321394, 0.766044, 0.55667, 0, 30, 0)
-light_color = Color(1, 0.95, 0.86, 1)
-light_energy = 0.95
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.05
 shadow_enabled = true
-shadow_opacity = 0.65
+shadow_opacity = 0.55
+shadow_blur = 1.5
 
 [node name="RimLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.469472, 0, -0.882948, -0.240736, 0.961262, -0.128, 0.848, 0.28, 0.4492, 0, 30, 0)
-light_color = Color(0.52, 0.74, 1, 1)
-light_energy = 0.1
+light_color = Color(0.55, 0.72, 0.92, 1)
+light_energy = 0.12
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")

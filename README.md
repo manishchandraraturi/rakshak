@@ -41,6 +41,12 @@ Key files:
 
 ## Run Instructions
 
+### Quick One-Command Launch
+Run `run_all.bat` at the project root to start the OpenVINO CPU backend and launch Godot 4.8 together:
+```bat
+run_all.bat
+```
+
 ### 1. Start the OpenVINO CPU Backend
 Double-click `ai\backend\start_backend.bat` (or run from terminal):
 ```bat
