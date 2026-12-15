@@ -1,17 +1,22 @@
-# RAKSHAK — AI City Disaster Command
+# RAKSHAK — Nagar-01 Municipal Command
 
-**Game for Good 2026 | Track 1 — Problem Statement PS01 (Smart City Flood Resilience & Emergency Response)**
+**Game for Good 2026 | Track 1 — Problem Statement PS01 (Rebuild India: Intelligent Cities)**
 
-RAKSHAK is a real-time 3D smart-city disaster response simulation built in **Godot 4.8 (GL Compatibility)** paired with a local **Intel OpenVINO CPU** inference backend (**FastAPI**). Players manage **Nagar-01**, a 12-zone city diorama, during escalating monsoon storms—comparing predictive AI risk command against reactive rule-based fallback.
+RAKSHAK is a real-time 3D smart-city simulation built in **Godot 4.8 (GL Compatibility)** paired with a local **Intel OpenVINO CPU** inference backend (**FastAPI**). Players run **Nagar-01**, a 12-zone city diorama, solving **all five PS01 urban challenges**—**flooding**, **traffic**, **water scarcity**, **drainage**, and **waste management**—while comparing predictive AI operations against reactive rule-based fallback.
 
 ---
 
-## Track 1 (PS01) Mapping
+## Track 1 (PS01) Mapping — All 5 Urban Pillars
 
-- **Predictive Early Warning:** OpenVINO CPU MLP evaluates 7 real-time zone features (`rainfall_intensity`, `rainfall_duration`, `drainage_capacity`, `terrain_elevation`, `water_depth`, `imperviousness`, `distance_to_drain`) every 1.5s to forecast flood risk (`Low`, `Moderate`, `High`, `Critical`) before streets submerge.
-- **Preemptive Traffic & Infrastructure Protection:** Players inspect `Z01`–`Z12` risk telemetry, close vulnerable roads (`[C]`) with physical barriers that halt or reroute traffic on the road graph, and dispatch rescue units (`[E]`) along valid street paths.
-- **AI vs Reactive Comparison (`[T]`):** Toggling AI OFF demonstrates reactive emergency management without early forecasts, resulting in delayed incident detection and lower mission scores.
-- **Resilient Offline Operation:** If the local OpenVINO server stops or is unreachable, the simulation seamlessly transitions to `AI: OFFLINE — RULE FALLBACK` without interrupting gameplay.
+1. **Flood Mitigation (`SPACE` / `Z01`–`Z12`):** Multi-phase monsoon storm (`Calm` → `Light Rain` → `Heavy Monsoon` → `Peak Surge` → `Subsiding`) with rising floodwater, lightning/thunder, and OpenVINO CPU risk forecasts (`Low`, `Moderate`, `High`, `Critical`) evaluated every 1.5s across 7 real-time zone features (`rainfall_intensity`, `rainfall_duration`, `drainage_capacity`, `terrain_elevation`, `water_depth`, `imperviousness`, `distance_to_drain`).
+2. **Traffic Accessibility (`C`):** Preemptive road closures deploy physical barriers + cones on `Z01`–`Z12` intersections; vehicles stay strictly on right-hand lanes (`RoadNetwork`) and stop/reroute around closed or flooded roads without crossing lawns. `Traffic Gridlock` incidents also impact urban mobility.
+3. **Drainage Capacity (`Q`):** Deploying municipal drainage pumps lowers flood depth, installs a 3D pump skid prop, boosts local drainage capacity, and resolves `Blocked Drain / Pump Needed` incidents.
+4. **Waste Management (`X`):** Each zone tracks `waste_level` (`0–100%`) and resulting `drain_blockage` (`0–1`), which feeds directly into effective `drainage_capacity` sent to OpenVINO. Zones at `>= 65%` waste display 3D overflowing bin/debris props. Dispatching a Waste Crew (`caminhao_lixo.glb` along `RoadNetwork`) clears waste, unblocks drains, and resolves `Waste Overflow / Drain Blockage` incidents.
+5. **Water Scarcity & Clean Supply (`W`):** Each zone tracks `water_supply` (`0–100%`), which drops during flooding, heavy surges, power outages, or high waste contamination. Dispatching a Water Tanker (`caminhao_pipa.glb` along `RoadNetwork`) restores clean supply to `100%` and resolves `Water Scarcity / Contaminated Supply` incidents.
+
+Additional resilience guarantees:
+- **AI vs Reactive Comparison (`T`):** Toggling AI OFF switches to `Off · Rule fallback` without early warnings or advisor recommendations, demonstrating delayed emergency response.
+- **Resilient Offline Operation:** If the local OpenVINO server stops or is unreachable, the HUD switches to `Offline · Rule fallback` without interrupting gameplay.
 
 ---
 
@@ -77,14 +82,16 @@ Open `E:\Projects\rakshak\project.godot` in **Godot 4.8** and press **F5** (or r
 |---|---|
 | `SPACE` | Start / stop multi-phase monsoon storm (`Light Rain` → `Heavy Monsoon` → `Peak Surge` → `Subsiding`) |
 | `1`–`9` or Click Zone / Badge | Select zone (`Z01`–`Z12`) |
-| `C` | Close / reopen selected zone road (deploys barrier & reroutes vehicles) |
-| `E` | Dispatch matching rescue unit (`Ambulance` / `Fire` / `Pump`) along road graph to active incident |
-| `Q` | Deploy Pump / Sandbag to drain water & boost local drainage in selected zone |
-| `F` | Order citizen evacuation along sidewalks to Relief Shelter (`SHELTER X/18`) |
-| `G` | Apply AI Advisor recommended action |
-| `T` | Toggle AI ON (OpenVINO CPU) / OFF (Reactive Rule Fallback) |
+| `C` | Close / reopen selected zone road (deploys barrier & cones, reroutes vehicles) |
+| `E` | Dispatch matching rescue unit (`Ambulance` / `Fire` / `Water Tanker` / `Waste Truck`) along road graph |
+| `Q` | Deploy Drainage Pump to lower water depth & boost local drainage in selected zone |
+| `F` | Order citizen evacuation along sidewalks to Relief Shelter (`Shelter X/18`) |
+| `X` | Dispatch Waste Crew (`caminhao_lixo`) to clear waste overflow & unblock zone drainage |
+| `W` | Dispatch Water Tanker (`caminhao_pipa`) to restore clean water supply to `100%` |
+| `G` | Apply AI Advisor recommended action across all 5 urban pillars |
+| `T` | Toggle AI On (`OpenVINO CPU`) / Off (`Rule fallback`) |
 | `Tab` | Toggle simulation speed (`1x` / `2x`) |
-| `H` | Toggle Track 1 PS01 Briefing & Controls overlay |
+| `H` | Toggle PS01 Briefing & Controls overlay |
 | `Arrows` / `Wheel` / `Home` | Pan, zoom, and reset camera |
 | `P` | Pause / resume mission |
 | `R` | Restart mission |
@@ -111,8 +118,8 @@ Generated via `python ai/backend/benchmark.py` across **600 synthetic validation
 
 ## Offline Fallback Proof
 
-1. With the game running and `AI: OPENVINO CPU | 0.xx ms | LIVE` active, stop the Python backend (`Ctrl+C` or close `start_backend.bat`).
-2. Within ~1.5–3.0s, the top-right pill switches to **`AI: OFFLINE — RULE FALLBACK`**, the Zone Intel card marks risk values as `(Rule)`, and gameplay continues uninterrupted at 60 FPS.
+1. With the game running and `OpenVINO CPU · X.XX ms` live in the top-right status pill, stop the Python backend (`Ctrl+C` or close `start_backend.bat`).
+2. Within ~1.5–3.0s, the pill switches to **`Offline · Rule fallback`**, the Zone Intel card marks risk values as `(Rule)`, and gameplay continues uninterrupted at 60 FPS.
 3. Restarting `start_backend.bat` automatically restores live OpenVINO CPU inference on the next poll.
 
 ---

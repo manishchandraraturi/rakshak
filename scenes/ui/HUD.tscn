@@ -1,151 +1,147 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 
-[sub_resource type="StyleBoxFlat" id="sb_glass"]
-bg_color = Color(0.035, 0.055, 0.085, 0.88)
+[sub_resource type="SystemFont" id="font_ui"]
+font_names = PackedStringArray("Segoe UI", "Inter", "Arial", "sans-serif")
+subpixel_positioning = 1
+
+[sub_resource type="StyleBoxFlat" id="sb_panel"]
+bg_color = Color(0.078, 0.094, 0.114, 0.92)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.32, 0.72, 0.92, 0.45)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 12.0
-content_margin_right = 12.0
-content_margin_top = 9.0
-content_margin_bottom = 9.0
-shadow_color = Color(0, 0, 0, 0.38)
-shadow_size = 8
-
-[sub_resource type="StyleBoxFlat" id="sb_topbar"]
-bg_color = Color(0.025, 0.042, 0.068, 0.92)
-border_width_bottom = 2
-border_color = Color(0.3, 0.78, 0.95, 0.55)
-content_margin_left = 12.0
-content_margin_right = 12.0
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 8
-
-[sub_resource type="StyleBoxFlat" id="sb_chip"]
-bg_color = Color(0.08, 0.16, 0.22, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.35, 0.7, 0.85, 0.75)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 8.0
-content_margin_right = 8.0
-content_margin_top = 3.0
-content_margin_bottom = 3.0
-
-[sub_resource type="StyleBoxFlat" id="sb_banner"]
-bg_color = Color(0.3, 0.14, 0.03, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.72, 0.2, 0.95)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 14.0
-content_margin_right = 14.0
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 8
-
-[sub_resource type="StyleBoxFlat" id="sb_button"]
-bg_color = Color(0.06, 0.1, 0.15, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.28, 0.55, 0.72, 0.85)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
-content_margin_left = 7.0
-content_margin_right = 7.0
-content_margin_top = 4.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="sb_button_hover"]
-bg_color = Color(0.1, 0.19, 0.28, 0.98)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.4, 0.85, 1, 0.95)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
-content_margin_left = 7.0
-content_margin_right = 7.0
-content_margin_top = 4.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="sb_button_pressed"]
-bg_color = Color(0.04, 0.08, 0.12, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.4, 0.9, 1, 1)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
-content_margin_left = 7.0
-content_margin_right = 7.0
-content_margin_top = 4.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="sb_endpanel"]
-bg_color = Color(0.02, 0.035, 0.055, 0.97)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.3, 0.7, 0.85, 0.85)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 24.0
-content_margin_right = 24.0
-content_margin_top = 18.0
-content_margin_bottom = 18.0
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 16
-
-[sub_resource type="StyleBoxFlat" id="sb_unit"]
-bg_color = Color(0.08, 0.24, 0.14, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.21, 0.82, 0.5, 0.9)
+border_color = Color(0.169, 0.2, 0.235, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxFlat" id="sb_bar"]
+bg_color = Color(0.078, 0.094, 0.114, 0.94)
+border_width_bottom = 1
+border_color = Color(0.169, 0.2, 0.235, 1)
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="sb_bottom"]
+bg_color = Color(0.078, 0.094, 0.114, 0.94)
+border_width_top = 1
+border_color = Color(0.169, 0.2, 0.235, 1)
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="sb_chip"]
+bg_color = Color(0.106, 0.129, 0.157, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.196, 0.235, 0.278, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 7.0
+content_margin_right = 7.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="sb_banner"]
+bg_color = Color(0.125, 0.11, 0.09, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.41, 0.17, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="sb_button"]
+bg_color = Color(0.106, 0.129, 0.157, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.196, 0.235, 0.278, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 content_margin_left = 6.0
 content_margin_right = 6.0
 content_margin_top = 3.0
 content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="sb_button_hover"]
+bg_color = Color(0.145, 0.176, 0.216, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.37, 0.43, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="sb_button_pressed"]
+bg_color = Color(0.067, 0.082, 0.098, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.44, 0.51, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="sb_modal"]
+bg_color = Color(0.078, 0.094, 0.114, 0.97)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.26, 0.31, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 24.0
+content_margin_right = 24.0
+content_margin_top = 20.0
+content_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxFlat" id="sb_track"]
+bg_color = Color(0.13, 0.16, 0.19, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -172,8 +168,8 @@ mouse_filter = 2
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 64.0
-color = Color(0.95, 0.1, 0.18, 0)
+offset_bottom = 56.0
+color = Color(0.84, 0.27, 0.27, 0)
 mouse_filter = 2
 
 [node name="Bottom" type="ColorRect" parent="Vignette"]
@@ -182,18 +178,18 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -64.0
-color = Color(0.95, 0.1, 0.18, 0)
+offset_top = -56.0
+color = Color(0.84, 0.27, 0.27, 0)
 mouse_filter = 2
 
 [node name="Left" type="ColorRect" parent="Vignette"]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_top = 64.0
-offset_right = 50.0
-offset_bottom = -64.0
-color = Color(0.95, 0.1, 0.18, 0)
+offset_top = 56.0
+offset_right = 44.0
+offset_bottom = -56.0
+color = Color(0.84, 0.27, 0.27, 0)
 mouse_filter = 2
 
 [node name="Right" type="ColorRect" parent="Vignette"]
@@ -202,18 +198,18 @@ anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -50.0
-offset_top = 64.0
-offset_bottom = -64.0
-color = Color(0.95, 0.1, 0.18, 0)
+offset_left = -44.0
+offset_top = 56.0
+offset_bottom = -56.0
+color = Color(0.84, 0.27, 0.27, 0)
 mouse_filter = 2
 
 [node name="TopBar" type="PanelContainer" parent="."]
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 54.0
+offset_bottom = 50.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("sb_topbar")
+theme_override_styles/panel = SubResource("sb_bar")
 
 [node name="TopRow" type="HBoxContainer" parent="TopBar"]
 layout_mode = 2
@@ -222,42 +218,49 @@ theme_override_constants/separation = 10
 [node name="TitleBlock" type="VBoxContainer" parent="TopBar/TopRow"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_constants/separation = 0
+theme_override_constants/separation = -2
 
 [node name="Title" type="Label" parent="TopBar/TopRow/TitleBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.92, 1, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
+theme_override_font_sizes/font_size = 18
 text = "RAKSHAK"
 
 [node name="Subtitle" type="Label" parent="TopBar/TopRow/TitleBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.66, 0.76, 0.86, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.604, 0.643, 0.69, 1)
 theme_override_font_sizes/font_size = 9
-text = "AI CITY DISASTER COMMAND"
+text = "NAGAR-01 · MUNICIPAL COMMAND"
+
+[node name="Sep1" type="VSeparator" parent="TopBar/TopRow"]
+layout_mode = 2
 
 [node name="MissionBlock" type="VBoxContainer" parent="TopBar/TopRow"]
 layout_mode = 2
 size_flags_vertical = 4
-custom_minimum_size = Vector2(118, 0)
+custom_minimum_size = Vector2(96, 0)
 theme_override_constants/separation = 2
 
 [node name="MissionLabel" type="Label" parent="TopBar/TopRow/MissionBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
 theme_override_font_sizes/font_size = 12
-text = "MISSION  02:00"
+text = "02:00"
 horizontal_alignment = 1
 
 [node name="MissionProgress" type="ProgressBar" parent="TopBar/TopRow/MissionBlock"]
 layout_mode = 2
-custom_minimum_size = Vector2(114, 6)
+custom_minimum_size = Vector2(92, 4)
+theme_override_styles/background = SubResource("sb_track")
 max_value = 100.0
 value = 100.0
 show_percentage = false
 
 [node name="WeatherPill" type="PanelContainer" parent="TopBar/TopRow"]
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -265,40 +268,91 @@ theme_override_styles/panel = SubResource("sb_chip")
 
 [node name="WeatherLabel" type="Label" parent="TopBar/TopRow/WeatherPill"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 10
-text = "CALM"
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
+theme_override_font_sizes/font_size = 11
+text = "Calm"
 vertical_alignment = 1
 
 [node name="ForecastSub" type="Label" parent="TopBar/TopRow"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.68, 0.80, 0.92, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.604, 0.643, 0.69, 1)
 theme_override_font_sizes/font_size = 10
 text = "Pre-storm"
+
+[node name="Sep2" type="VSeparator" parent="TopBar/TopRow"]
+layout_mode = 2
 
 [node name="WaterBlock" type="VBoxContainer" parent="TopBar/TopRow"]
 layout_mode = 2
 size_flags_vertical = 4
-custom_minimum_size = Vector2(96, 0)
+custom_minimum_size = Vector2(82, 0)
 theme_override_constants/separation = 2
 
 [node name="WaterLabel" type="Label" parent="TopBar/TopRow/WaterBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.82, 0.95, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
 theme_override_font_sizes/font_size = 10
-text = "WATER  0.0 m"
+text = "Flood 0.0 m"
 horizontal_alignment = 1
 
 [node name="WaterGauge" type="ProgressBar" parent="TopBar/TopRow/WaterBlock"]
 layout_mode = 2
-custom_minimum_size = Vector2(92, 6)
+custom_minimum_size = Vector2(78, 4)
+theme_override_styles/background = SubResource("sb_track")
 max_value = 3.0
 value = 0.0
 show_percentage = false
 
+[node name="SupplyBlock" type="VBoxContainer" parent="TopBar/TopRow"]
+layout_mode = 2
+size_flags_vertical = 4
+custom_minimum_size = Vector2(76, 0)
+theme_override_constants/separation = 2
+
+[node name="SupplyLabel" type="Label" parent="TopBar/TopRow/SupplyBlock"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
+theme_override_font_sizes/font_size = 10
+text = "Supply 92%"
+horizontal_alignment = 1
+
+[node name="SupplyGauge" type="ProgressBar" parent="TopBar/TopRow/SupplyBlock"]
+layout_mode = 2
+custom_minimum_size = Vector2(72, 4)
+theme_override_styles/background = SubResource("sb_track")
+max_value = 100.0
+value = 92.0
+show_percentage = false
+
+[node name="ShelterBlock" type="VBoxContainer" parent="TopBar/TopRow"]
+layout_mode = 2
+size_flags_vertical = 4
+custom_minimum_size = Vector2(82, 0)
+theme_override_constants/separation = 2
+
+[node name="ShelterLabel" type="Label" parent="TopBar/TopRow/ShelterBlock"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
+theme_override_font_sizes/font_size = 10
+text = "Shelter 0/18"
+horizontal_alignment = 1
+
+[node name="ShelterGauge" type="ProgressBar" parent="TopBar/TopRow/ShelterBlock"]
+layout_mode = 2
+custom_minimum_size = Vector2(78, 4)
+theme_override_styles/background = SubResource("sb_track")
+max_value = 18.0
+value = 0.0
+show_percentage = false
+
 [node name="AlertBadge" type="PanelContainer" parent="TopBar/TopRow"]
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -306,69 +360,41 @@ theme_override_styles/panel = SubResource("sb_chip")
 
 [node name="AlertLabel" type="Label" parent="TopBar/TopRow/AlertBadge"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.9, 0.55, 1)
-theme_override_font_sizes/font_size = 10
-text = "LOW"
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.231, 0.604, 0.408, 1)
+theme_override_font_sizes/font_size = 11
+text = "Low"
 vertical_alignment = 1
-
-[node name="ShelterBlock" type="VBoxContainer" parent="TopBar/TopRow"]
-layout_mode = 2
-size_flags_vertical = 4
-custom_minimum_size = Vector2(94, 0)
-theme_override_constants/separation = 2
-
-[node name="ShelterLabel" type="Label" parent="TopBar/TopRow/ShelterBlock"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.88, 0.80, 1)
-theme_override_font_sizes/font_size = 10
-text = "SHELTER 0/18"
-horizontal_alignment = 1
-
-[node name="ShelterGauge" type="ProgressBar" parent="TopBar/TopRow/ShelterBlock"]
-layout_mode = 2
-custom_minimum_size = Vector2(90, 6)
-max_value = 18.0
-value = 0.0
-show_percentage = false
 
 [node name="Spacer" type="Control" parent="TopBar/TopRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="BtnSpeed" type="Button" parent="TopBar/TopRow"]
-custom_minimum_size = Vector2(68, 28)
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-theme_override_font_sizes/font_size = 10
-theme_override_styles/normal = SubResource("sb_button")
-theme_override_styles/hover = SubResource("sb_button_hover")
-theme_override_styles/pressed = SubResource("sb_button_pressed")
-text = "[Tab] 1x"
-
-[node name="BtnHelp" type="Button" parent="TopBar/TopRow"]
-custom_minimum_size = Vector2(68, 28)
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-theme_override_font_sizes/font_size = 10
-theme_override_styles/normal = SubResource("sb_button")
-theme_override_styles/hover = SubResource("sb_button_hover")
-theme_override_styles/pressed = SubResource("sb_button_pressed")
-text = "[H] Help"
-
 [node name="AIPill" type="PanelContainer" parent="TopBar/TopRow"]
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_override_styles/panel = SubResource("sb_chip")
 
-[node name="AILabel" type="Label" parent="TopBar/TopRow/AIPill"]
+[node name="AIRow" type="HBoxContainer" parent="TopBar/TopRow/AIPill"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.55, 0.62, 1)
+theme_override_constants/separation = 6
+
+[node name="AIDot" type="Label" parent="TopBar/TopRow/AIPill/AIRow"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.486, 0.529, 0.58, 1)
 theme_override_font_sizes/font_size = 10
-text = "AI: CONNECTING..."
+text = "●"
+vertical_alignment = 1
+
+[node name="AILabel" type="Label" parent="TopBar/TopRow/AIPill/AIRow"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
+theme_override_font_sizes/font_size = 11
+text = "Connecting..."
 vertical_alignment = 1
 
 [node name="AlertBanner" type="PanelContainer" parent="."]
@@ -376,28 +402,29 @@ visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -290.0
-offset_top = 60.0
-offset_right = 290.0
-offset_bottom = 90.0
+offset_left = -210.0
+offset_top = 56.0
+offset_right = 210.0
+offset_bottom = 82.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("sb_banner")
 
 [node name="AlertText" type="Label" parent="AlertBanner"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.62, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
 theme_override_font_sizes/font_size = 11
-text = "AI PREDICTION"
+text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ZonePanel" type="PanelContainer" parent="."]
 offset_left = 12.0
-offset_top = 64.0
-offset_right = 304.0
+offset_top = 60.0
+offset_right = 300.0
 offset_bottom = 120.0
 mouse_filter = 0
-theme_override_styles/panel = SubResource("sb_glass")
+theme_override_styles/panel = SubResource("sb_panel")
 
 [node name="ZoneBody" type="VBoxContainer" parent="ZonePanel"]
 layout_mode = 2
@@ -409,15 +436,17 @@ theme_override_constants/separation = 8
 
 [node name="ZoneBadge" type="Label" parent="ZonePanel/ZoneBody/ZoneHeader"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
+theme_override_font_sizes/font_size = 14
 text = "ZONE INTEL"
 
 [node name="ZoneName" type="Label" parent="ZonePanel/ZoneBody/ZoneHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.86, 0.92, 0.98, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.604, 0.643, 0.69, 1)
+theme_override_font_sizes/font_size = 11
 text = ""
 vertical_alignment = 1
 
@@ -427,51 +456,76 @@ theme_override_constants/separation = 5
 
 [node name="EmptyHint" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.82, 0.9, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.604, 0.643, 0.69, 1)
 theme_override_font_sizes/font_size = 11
-text = "Click any zone marker or press 1-9 to inspect"
+text = "Select a zone marker or press 1–9"
 
 [node name="LegendGrid" type="GridContainer" parent="ZonePanel/ZoneBody/EmptyBlock"]
 layout_mode = 2
 columns = 2
 theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 4
+theme_override_constants/v_separation = 2
 
 [node name="LegLow" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.21, 0.82, 0.5, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.231, 0.604, 0.408, 1)
+theme_override_font_sizes/font_size = 10
 text = "● Low (<30%)"
 
 [node name="LegMod" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.79, 0.3, 1)
-theme_override_font_sizes/font_size = 11
-text = "● Moderate (30-59%)"
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.831, 0.604, 0.165, 1)
+theme_override_font_sizes/font_size = 10
+text = "● Moderate (30–59%)"
 
 [node name="LegHigh" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.54, 0.24, 1)
-theme_override_font_sizes/font_size = 11
-text = "● High (60-84%)"
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.851, 0.42, 0.153, 1)
+theme_override_font_sizes/font_size = 10
+text = "● High (60–84%)"
 
 [node name="LegCrit" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.23, 0.32, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.839, 0.271, 0.271, 1)
+theme_override_font_sizes/font_size = 10
 text = "● Critical (85%+)"
 
 [node name="LegFlood" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.22, 0.74, 0.97, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.231, 0.51, 0.651, 1)
+theme_override_font_sizes/font_size = 10
 text = "● Flooded"
 
 [node name="LegOff" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock/LegendGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.59, 0.64, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.486, 0.529, 0.58, 1)
+theme_override_font_sizes/font_size = 10
 text = "● AI Off"
+
+[node name="CityDiv" type="HSeparator" parent="ZonePanel/ZoneBody/EmptyBlock"]
+layout_mode = 2
+
+[node name="CityHeader" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.604, 0.643, 0.69, 1)
+theme_override_font_sizes/font_size = 10
+text = "CITY SYSTEMS (PS01)"
+
+[node name="CityStatsLabel" type="Label" parent="ZonePanel/ZoneBody/EmptyBlock"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
+theme_override_font_sizes/font_size = 10
+text = "Drainage 69% · Traffic 100%
+Waste Load 38% · Supply 92%"
 
 [node name="DetailBlock" type="VBoxContainer" parent="ZonePanel/ZoneBody"]
 visible = false
@@ -483,9 +537,10 @@ layout_mode = 2
 
 [node name="RiskTitle" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/RiskRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.75, 0.85, 1)
-theme_override_font_sizes/font_size = 11
-text = "AI RISK"
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.604, 0.643, 0.69, 1)
+theme_override_font_sizes/font_size = 10
+text = "FLOOD RISK"
 
 [node name="Spacer" type="Control" parent="ZonePanel/ZoneBody/DetailBlock/RiskRow"]
 layout_mode = 2
@@ -493,13 +548,15 @@ size_flags_horizontal = 3
 
 [node name="RiskValue" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/RiskRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
 theme_override_font_sizes/font_size = 11
 text = "n/a"
 
 [node name="RiskGauge" type="ProgressBar" parent="ZonePanel/ZoneBody/DetailBlock"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 6)
+theme_override_styles/background = SubResource("sb_track")
 max_value = 100.0
 value = 0.0
 show_percentage = false
@@ -512,60 +569,85 @@ theme_override_constants/v_separation = 3
 
 [node name="RiskClassLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
 theme_override_font_sizes/font_size = 11
 text = "Class: -"
 
 [node name="WaterDepthLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
 theme_override_font_sizes/font_size = 11
-text = "Depth: 0.00"
+text = "Depth: 0.00 m"
 
 [node name="DrainageLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
 theme_override_font_sizes/font_size = 11
 text = "Drainage: 0%"
 
 [node name="ElevationLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
 theme_override_font_sizes/font_size = 11
 text = "Elevation: 0%"
 
+[node name="WasteLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
+theme_override_font_sizes/font_size = 11
+text = "Waste: 0%"
+
+[node name="SupplyLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
+theme_override_font_sizes/font_size = 11
+text = "Supply: 100%"
+
 [node name="RoadStatusLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
 theme_override_font_sizes/font_size = 11
-text = "Road: OPEN"
+text = "Road: Open"
 
 [node name="IncidentLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock/StatsGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.9, 0.97, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
 theme_override_font_sizes/font_size = 11
-text = "Incident: none"
+text = "Incident: None"
 
 [node name="FloodEtaLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.831, 0.604, 0.165, 1)
 theme_override_font_sizes/font_size = 11
 text = "Flood ETA: -"
 
 [node name="AIActionLabel" type="Label" parent="ZonePanel/ZoneBody/DetailBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.95, 1, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
 theme_override_font_sizes/font_size = 11
-text = "RECOMMEND: Monitor"
+text = "Action: Monitor"
 
-[node name="ZoneButtons" type="HBoxContainer" parent="ZonePanel/ZoneBody/DetailBlock"]
+[node name="ZoneButtons" type="GridContainer" parent="ZonePanel/ZoneBody/DetailBlock"]
 layout_mode = 2
-theme_override_constants/separation = 6
+columns = 3
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 5
 
 [node name="BtnCloseRoad" type="Button" parent="ZonePanel/ZoneBody/DetailBlock/ZoneButtons"]
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
@@ -576,6 +658,7 @@ text = "[C] Road"
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
@@ -586,22 +669,56 @@ text = "[E] Rescue"
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
 theme_override_styles/pressed = SubResource("sb_button_pressed")
 text = "[Q] Pump"
 
+[node name="BtnEvacCard" type="Button" parent="ZonePanel/ZoneBody/DetailBlock/ZoneButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[F] Evac"
+
+[node name="BtnWasteCard" type="Button" parent="ZonePanel/ZoneBody/DetailBlock/ZoneButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[X] Waste"
+
+[node name="BtnWaterCard" type="Button" parent="ZonePanel/ZoneBody/DetailBlock/ZoneButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[W] Water"
+
 [node name="IncidentPanel" type="PanelContainer" parent="."]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -326.0
-offset_top = 64.0
+offset_left = -316.0
+offset_top = 60.0
 offset_right = -12.0
 offset_bottom = 220.0
 mouse_filter = 0
-theme_override_styles/panel = SubResource("sb_glass")
+theme_override_styles/panel = SubResource("sb_panel")
 
 [node name="IncidentBody" type="VBoxContainer" parent="IncidentPanel"]
 layout_mode = 2
@@ -609,17 +726,19 @@ theme_override_constants/separation = 5
 
 [node name="IncidentTitle" type="Label" parent="IncidentPanel/IncidentBody"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.88, 1, 1)
-theme_override_font_sizes/font_size = 12
-text = "INCIDENT QUEUE"
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.604, 0.643, 0.69, 1)
+theme_override_font_sizes/font_size = 11
+text = "INCIDENTS"
 
 [node name="IncidentList" type="RichTextLabel" parent="IncidentPanel/IncidentBody"]
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
-theme_override_colors/default_color = Color(0.84, 0.9, 0.96, 1)
+theme_override_fonts/normal_font = SubResource("font_ui")
+theme_override_colors/default_color = Color(0.84, 0.87, 0.90, 1)
 theme_override_font_sizes/normal_font_size = 11
 text = "No active incidents"
 
@@ -628,17 +747,19 @@ layout_mode = 2
 
 [node name="ForecastTitle" type="Label" parent="IncidentPanel/IncidentBody"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.88, 1, 1)
-theme_override_font_sizes/font_size = 12
-text = "AI PREDICTION FEED"
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.604, 0.643, 0.69, 1)
+theme_override_font_sizes/font_size = 11
+text = "AI FORECAST"
 
 [node name="ForecastList" type="RichTextLabel" parent="IncidentPanel/IncidentBody"]
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
-theme_override_colors/default_color = Color(0.84, 0.9, 0.96, 1)
+theme_override_fonts/normal_font = SubResource("font_ui")
+theme_override_colors/default_color = Color(0.84, 0.87, 0.90, 1)
 theme_override_font_sizes/normal_font_size = 11
 text = "All zones stable"
 
@@ -651,14 +772,16 @@ layout_mode = 2
 [node name="AdvisorTitle" type="Label" parent="IncidentPanel/IncidentBody/AdvisorHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.35, 0.92, 0.72, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.604, 0.643, 0.69, 1)
 theme_override_font_sizes/font_size = 11
 text = "AI ADVISOR"
 
 [node name="BtnApplyAdvice" type="Button" parent="IncidentPanel/IncidentBody/AdvisorHeader"]
-custom_minimum_size = Vector2(76, 22)
+custom_minimum_size = Vector2(68, 22)
 layout_mode = 2
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
@@ -667,105 +790,103 @@ text = "[G] Apply"
 
 [node name="AdvisorText" type="Label" parent="IncidentPanel/IncidentBody"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.94, 0.98, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
 theme_override_font_sizes/font_size = 11
 autowrap_mode = 2
-text = "Monitoring Nagar-01"
+text = "Monitoring all zones"
 
 [node name="BottomBar" type="PanelContainer" parent="."]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -50.0
+offset_top = -46.0
 mouse_filter = 0
-theme_override_styles/panel = SubResource("sb_topbar")
+theme_override_styles/panel = SubResource("sb_bottom")
 
 [node name="ControlRow" type="HBoxContainer" parent="BottomBar"]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4
 
-[node name="RescueGroup" type="HBoxContainer" parent="BottomBar/ControlRow"]
+[node name="ChargesGroup" type="HBoxContainer" parent="BottomBar/ControlRow"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 4
 
-[node name="Unit1" type="PanelContainer" parent="BottomBar/ControlRow/RescueGroup"]
-custom_minimum_size = Vector2(34, 26)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_styles/panel = SubResource("sb_unit")
-
-[node name="Label" type="Label" parent="BottomBar/ControlRow/RescueGroup/Unit1"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.95, 0.6, 1)
-theme_override_font_sizes/font_size = 10
-text = "+ U1"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Unit2" type="PanelContainer" parent="BottomBar/ControlRow/RescueGroup"]
-custom_minimum_size = Vector2(34, 26)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_styles/panel = SubResource("sb_unit")
-
-[node name="Label" type="Label" parent="BottomBar/ControlRow/RescueGroup/Unit2"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.95, 0.6, 1)
-theme_override_font_sizes/font_size = 10
-text = "+ U2"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Unit3" type="PanelContainer" parent="BottomBar/ControlRow/RescueGroup"]
-custom_minimum_size = Vector2(34, 26)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_styles/panel = SubResource("sb_unit")
-
-[node name="Label" type="Label" parent="BottomBar/ControlRow/RescueGroup/Unit3"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.95, 0.6, 1)
-theme_override_font_sizes/font_size = 10
-text = "+ U3"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="PumpChip" type="PanelContainer" parent="BottomBar/ControlRow/RescueGroup"]
-custom_minimum_size = Vector2(56, 26)
+[node name="ResChip" type="PanelContainer" parent="BottomBar/ControlRow/ChargesGroup"]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("sb_chip")
 
-[node name="Label" type="Label" parent="BottomBar/ControlRow/RescueGroup/PumpChip"]
+[node name="Label" type="Label" parent="BottomBar/ControlRow/ChargesGroup/ResChip"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.85, 1, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.231, 0.604, 0.408, 1)
 theme_override_font_sizes/font_size = 10
-text = "PUMP x2"
-horizontal_alignment = 1
-vertical_alignment = 1
+text = "RES 3"
 
-[node name="Spacer" type="Control" parent="BottomBar/ControlRow"]
+[node name="PumpChip" type="PanelContainer" parent="BottomBar/ControlRow/ChargesGroup"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("sb_chip")
+
+[node name="Label" type="Label" parent="BottomBar/ControlRow/ChargesGroup/PumpChip"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.231, 0.51, 0.651, 1)
+theme_override_font_sizes/font_size = 10
+text = "PMP 2"
+
+[node name="WasteChip" type="PanelContainer" parent="BottomBar/ControlRow/ChargesGroup"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("sb_chip")
+
+[node name="Label" type="Label" parent="BottomBar/ControlRow/ChargesGroup/WasteChip"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.56, 0.48, 0.29, 1)
+theme_override_font_sizes/font_size = 10
+text = "WST 3"
+
+[node name="TankerChip" type="PanelContainer" parent="BottomBar/ControlRow/ChargesGroup"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("sb_chip")
+
+[node name="Label" type="Label" parent="BottomBar/ControlRow/ChargesGroup/TankerChip"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.231, 0.51, 0.651, 1)
+theme_override_font_sizes/font_size = 10
+text = "TNK 2"
+
+[node name="SepB1" type="VSeparator" parent="BottomBar/ControlRow"]
+layout_mode = 2
+
+[node name="SpacerL" type="Control" parent="BottomBar/ControlRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="BtnStorm" type="Button" parent="BottomBar/ControlRow"]
-custom_minimum_size = Vector2(96, 30)
+custom_minimum_size = Vector2(74, 28)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
 theme_override_styles/pressed = SubResource("sb_button_pressed")
-text = "[SPACE] Storm"
+text = "[SPC] Storm"
 
 [node name="BtnToggleAI" type="Button" parent="BottomBar/ControlRow"]
-custom_minimum_size = Vector2(72, 30)
+custom_minimum_size = Vector2(54, 28)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
@@ -773,10 +894,11 @@ theme_override_styles/pressed = SubResource("sb_button_pressed")
 text = "[T] AI"
 
 [node name="BtnCloseRoad" type="Button" parent="BottomBar/ControlRow"]
-custom_minimum_size = Vector2(82, 30)
+custom_minimum_size = Vector2(64, 28)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
@@ -784,10 +906,11 @@ theme_override_styles/pressed = SubResource("sb_button_pressed")
 text = "[C] Road"
 
 [node name="BtnDispatch" type="Button" parent="BottomBar/ControlRow"]
-custom_minimum_size = Vector2(90, 30)
+custom_minimum_size = Vector2(72, 28)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
@@ -795,10 +918,11 @@ theme_override_styles/pressed = SubResource("sb_button_pressed")
 text = "[E] Rescue"
 
 [node name="BtnPump" type="Button" parent="BottomBar/ControlRow"]
-custom_minimum_size = Vector2(78, 30)
+custom_minimum_size = Vector2(66, 28)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
@@ -806,21 +930,78 @@ theme_override_styles/pressed = SubResource("sb_button_pressed")
 text = "[Q] Pump"
 
 [node name="BtnEvac" type="Button" parent="BottomBar/ControlRow"]
-custom_minimum_size = Vector2(74, 30)
+custom_minimum_size = Vector2(60, 28)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
 theme_override_styles/pressed = SubResource("sb_button_pressed")
 text = "[F] Evac"
 
-[node name="BtnPause" type="Button" parent="BottomBar/ControlRow"]
-custom_minimum_size = Vector2(68, 30)
+[node name="BtnWaste" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(68, 28)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[X] Waste"
+
+[node name="BtnWater" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(68, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[W] Water"
+
+[node name="SpacerR" type="Control" parent="BottomBar/ControlRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SepB2" type="VSeparator" parent="BottomBar/ControlRow"]
+layout_mode = 2
+
+[node name="BtnSpeed" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(56, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[Tab] 1x"
+
+[node name="BtnHelp" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(54, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("sb_button")
+theme_override_styles/hover = SubResource("sb_button_hover")
+theme_override_styles/pressed = SubResource("sb_button_pressed")
+text = "[H] Help"
+
+[node name="BtnPause" type="Button" parent="BottomBar/ControlRow"]
+custom_minimum_size = Vector2(56, 28)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
@@ -828,21 +1009,23 @@ theme_override_styles/pressed = SubResource("sb_button_pressed")
 text = "[P] Pause"
 
 [node name="BtnRestart" type="Button" parent="BottomBar/ControlRow"]
-custom_minimum_size = Vector2(76, 30)
+custom_minimum_size = Vector2(58, 28)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
 theme_override_styles/pressed = SubResource("sb_button_pressed")
-text = "[R] Restart"
+text = "[R] Reset"
 
 [node name="BtnMute" type="Button" parent="BottomBar/ControlRow"]
-custom_minimum_size = Vector2(66, 30)
+custom_minimum_size = Vector2(56, 28)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
@@ -850,15 +1033,16 @@ theme_override_styles/pressed = SubResource("sb_button_pressed")
 text = "[M] Mute"
 
 [node name="BtnFullscreen" type="Button" parent="BottomBar/ControlRow"]
-custom_minimum_size = Vector2(76, 30)
+custom_minimum_size = Vector2(50, 28)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
+theme_override_fonts/font = SubResource("font_ui")
 theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
 theme_override_styles/pressed = SubResource("sb_button_pressed")
-text = "[F11] Full"
+text = "[F11]"
 
 [node name="HelpOverlay" type="Control" parent="."]
 visible = false
@@ -874,7 +1058,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.005, 0.012, 0.02, 0.80)
+color = Color(0.03, 0.04, 0.05, 0.78)
 
 [node name="HelpPanel" type="PanelContainer" parent="HelpOverlay"]
 layout_mode = 1
@@ -884,10 +1068,10 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -350.0
-offset_top = -230.0
+offset_top = -235.0
 offset_right = 350.0
-offset_bottom = 230.0
-theme_override_styles/panel = SubResource("sb_endpanel")
+offset_bottom = 235.0
+theme_override_styles/panel = SubResource("sb_modal")
 
 [node name="HelpBody" type="VBoxContainer" parent="HelpOverlay/HelpPanel"]
 layout_mode = 2
@@ -895,40 +1079,44 @@ theme_override_constants/separation = 10
 
 [node name="HelpTitle" type="Label" parent="HelpOverlay/HelpPanel/HelpBody"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 20
-text = "RAKSHAK — TRACK 1 PS01 BRIEFING"
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
+theme_override_font_sizes/font_size = 18
+text = "RAKSHAK — NAGAR-01 BRIEFING (PS01)"
 horizontal_alignment = 1
 
 [node name="HelpText" type="Label" parent="HelpOverlay/HelpPanel/HelpBody"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.88, 0.93, 0.99, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
 theme_override_font_sizes/font_size = 12
 autowrap_mode = 2
-text = "ROLE: Command Nagar-01 through a multi-phase monsoon surge using live OpenVINO CPU flood-risk predictions.
+text = "Manage all 5 smart-city urban challenges in Nagar-01 using live OpenVINO CPU predictions:
+• Flooding & Drainage: multi-phase monsoon surge + drainage pumps
+• Traffic: road closures & lane-locked vehicle rerouting
+• Waste Management: overflow piles block drains & raise flood risk
+• Water Scarcity: clean supply drops during surges & contamination
 
 CONTROLS:
-• [SPACE] Start/stop monsoon storm (Light -> Heavy -> Peak Surge -> Subsiding)
-• [1-9] or Click: Inspect zone Z01–Z12 telemetry
-• [C] Close/Reopen Road (deploys barrier, reroutes traffic)
-• [E] Dispatch Rescue unit (Ambulance / Fire / Pump) to active incident
-• [Q] Deploy Pump to drain water & boost local drainage
-• [F] Order citizen evacuation along sidewalks to Relief Shelter
-• [G] Apply AI Advisor recommended action
-• [T] Toggle OpenVINO AI vs Reactive Rule Fallback | [Tab] 1x/2x Speed
-• [Arrows / Wheel / Home] Pan & zoom camera | [P] Pause | [R] Restart | [M] Mute | [F11] Fullscreen"
+• [SPACE] Start/stop monsoon storm   • [1–9] / Click: Select zone Z01–Z12
+• [C] Close/reopen road   • [E] Dispatch rescue unit to incident
+• [Q] Deploy drainage pump   • [F] Order sidewalk shelter evacuation
+• [X] Dispatch waste clearing crew   • [W] Dispatch clean water tanker
+• [G] Apply AI Advisor recommendation   • [T] Toggle OpenVINO AI / Rule Fallback
+• [Tab] 1x/2x Speed   • [Arrows / Wheel / Home] Camera   • [P] Pause   • [R] Reset   • [M] Mute   • [F11] Fullscreen"
 
 [node name="BtnCloseHelp" type="Button" parent="HelpOverlay/HelpPanel/HelpBody"]
-custom_minimum_size = Vector2(180, 36)
+custom_minimum_size = Vector2(160, 34)
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0
-theme_override_font_sizes/font_size = 13
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
 theme_override_styles/pressed = SubResource("sb_button_pressed")
-text = "Close  [H]"
+text = "Close [H]"
 
 [node name="EndScreen" type="Control" parent="."]
 visible = false
@@ -944,7 +1132,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.005, 0.012, 0.02, 0.82)
+color = Color(0.03, 0.04, 0.05, 0.80)
 
 [node name="SummaryPanel" type="PanelContainer" parent="EndScreen"]
 layout_mode = 1
@@ -953,11 +1141,11 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -330.0
-offset_top = -240.0
-offset_right = 330.0
-offset_bottom = 240.0
-theme_override_styles/panel = SubResource("sb_endpanel")
+offset_left = -350.0
+offset_top = -245.0
+offset_right = 350.0
+offset_bottom = 245.0
+theme_override_styles/panel = SubResource("sb_modal")
 
 [node name="SummaryBody" type="VBoxContainer" parent="EndScreen/SummaryPanel"]
 layout_mode = 2
@@ -965,34 +1153,38 @@ theme_override_constants/separation = 10
 
 [node name="GradeLabel" type="Label" parent="EndScreen/SummaryPanel/SummaryBody"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
-theme_override_font_sizes/font_size = 46
-text = "S"
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.831, 0.604, 0.165, 1)
+theme_override_font_sizes/font_size = 44
+text = "A"
 horizontal_alignment = 1
 
 [node name="SummaryTitle" type="Label" parent="EndScreen/SummaryPanel/SummaryBody"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.35, 0.9, 1, 1)
-theme_override_font_sizes/font_size = 22
-text = "MISSION DEBRIEF"
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.933, 0.945, 0.957, 1)
+theme_override_font_sizes/font_size = 18
+text = "OPERATIONS DEBRIEF — PS01 METRICS"
 horizontal_alignment = 1
 
 [node name="Summary" type="Label" parent="EndScreen/SummaryPanel/SummaryBody"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.88, 0.93, 0.99, 1)
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_colors/font_color = Color(0.84, 0.87, 0.90, 1)
 theme_override_font_sizes/font_size = 13
-text = "MISSION COMPLETE"
+text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BtnRestart" type="Button" parent="EndScreen/SummaryPanel/SummaryBody"]
-custom_minimum_size = Vector2(220, 40)
+custom_minimum_size = Vector2(200, 36)
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0
-theme_override_font_sizes/font_size = 15
+theme_override_fonts/font = SubResource("font_ui")
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("sb_button")
 theme_override_styles/hover = SubResource("sb_button_hover")
 theme_override_styles/pressed = SubResource("sb_button_pressed")
-text = "Restart  [R]"
+text = "Restart [R]"

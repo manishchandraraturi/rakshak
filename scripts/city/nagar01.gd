@@ -677,7 +677,7 @@ func _build_shelter(center: Vector3) -> void:
 			Color("#e03b3b"))
 	_slab("ShelterCrossB", center + Vector3(0.0, 3.2, 8.0), Vector3(0.7, 2.2, 0.2),
 			Color("#e03b3b"))
-	_flagpole(center + Vector3(-7.6, 0.0, 8.2), Color("#35d07f"))
+	_flagpole(center + Vector3(-7.6, 0.0, 8.2), Color("#3b9a68"))
 
 
 func _flagpole(base: Vector3, cloth: Color) -> void:
