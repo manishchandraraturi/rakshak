@@ -63,6 +63,9 @@ class Zone:
 	var closed_road: bool = false
 	var incident_active: bool = false
 	var rescued: bool = false
+	var pumped: bool = false
+	var evacuated: bool = false
+	var local_drain_boost: float = 0.0
 	var risk: float = 0.0
 	var ring: MeshInstance3D = null
 	var disc: MeshInstance3D = null
@@ -298,7 +301,18 @@ func _build_zones() -> void:
 func update_water_level(level: float) -> void:
 	_water_level = level
 	for zone in zones:
-		zone.water_depth = clampf((level - zone.flood_threshold) / 1.5, 0.0, 1.0)
+		var effective_level := level - zone.local_drain_boost * 0.65
+		zone.water_depth = clampf((effective_level - zone.flood_threshold) / 1.5, 0.0, 1.0)
+
+
+func deploy_pump(zone: Zone) -> void:
+	if zone == null:
+		return
+	zone.pumped = true
+	zone.local_drain_boost = clampf(zone.local_drain_boost + 0.45, 0.0, 0.9)
+	zone.drainage_capacity = clampf(zone.drainage_capacity + 0.15, 0.0, 1.0)
+	update_water_level(_water_level)
+	refresh_visuals()
 
 
 func set_ai_enabled(enabled: bool) -> void:
@@ -414,6 +428,9 @@ func reset_state() -> void:
 		zone.closed_road = false
 		zone.incident_active = false
 		zone.rescued = false
+		zone.pumped = false
+		zone.evacuated = false
+		zone.local_drain_boost = 0.0
 		zone.risk = 0.0
 		zone.water_depth = 0.0
 	select_zone("")

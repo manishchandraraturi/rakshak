@@ -12,6 +12,8 @@ extends Node3D
 @export var seed_value: int = 2026
 
 const KIT: float = 3.2
+const BLDG_KIT: float = 4.0
+const HERO_KIT: float = 3.84
 const TILE: float = 6.4
 const COLS: int = 5
 const ROWS: int = 4
@@ -26,15 +28,15 @@ const CANAL_SOUTH: float = -57.6
 const CANAL_WATER_Y: float = -0.62
 const PROMENADE_Z: float = -56.0
 
-const EARTH_COLOR := Color("#5a4636")
-const EARTH_DARK := Color("#3e3228")
+const EARTH_COLOR := Color("#4f3d2f")
+const EARTH_DARK := Color("#382b21")
 const CANAL_BED_COLOR := Color("#0e3a4a")
-const STONE_COLOR := Color("#b9b2a4")
-const WALL_COLOR := Color("#7c776e")
+const STONE_COLOR := Color("#a8a194")
+const WALL_COLOR := Color("#746f67")
 
-const GRASS_MAIN := Color("#4b6b3c")
-const GRASS_DARK := Color("#446236")
-const GRASS_LIGHT := Color("#567846")
+const GRASS_MAIN := Color("#3f5a34")
+const GRASS_DARK := Color("#48663b")
+const GRASS_LIGHT := Color("#516f41")
 
 const RESIDENTIAL_MODELS: Array[String] = [
 	"cidade/residencial/casa_simples",
@@ -65,6 +67,7 @@ var _rotors: Array[Node3D] = []
 var _x_lines: Array[float] = []
 var _z_lines: Array[float] = []
 var _asphalt_materials: Array[StandardMaterial3D] = []
+var _window_materials: Array[StandardMaterial3D] = []
 var _tex_grass: Texture2D
 var _tex_asphalt: Texture2D
 var _tex_concrete: Texture2D
@@ -144,14 +147,19 @@ func _load_textures() -> void:
 
 func set_storm_wetness(amount: float) -> void:
 	var w := clampf(amount, 0.0, 1.0)
-	var dry_col := Color("#2a2e33")
-	var wet_col := Color("#1a1e23")
+	var dry_col := Color("#262a2f")
+	var wet_col := Color("#171b20")
 	var col := dry_col.lerp(wet_col, w)
-	var rough := lerpf(0.92, 0.36, w)
+	var rough := lerpf(0.92, 0.32, w)
 	for mat in _asphalt_materials:
 		if mat != null:
 			mat.albedo_color = col
 			mat.roughness = rough
+	for wmat in _window_materials:
+		if wmat != null:
+			wmat.emission_enabled = w > 0.15
+			wmat.emission = Color("#ffd584")
+			wmat.emission_energy_multiplier = w * 0.55
 
 
 func _slab(node_name: String, spot: Vector3, box_size: Vector3, color: Color) -> MeshInstance3D:
@@ -427,33 +435,39 @@ func _build_blocks() -> void:
 
 
 func _build_residential(center: Vector3, pattern: int) -> void:
-	var offsets: Array[Vector2] = [Vector2(-6.4, -6.4), Vector2(6.4, -6.4),
-		Vector2(-6.4, 6.4), Vector2(6.4, 6.4)]
+	var offsets: Array[Vector2] = [Vector2(-5.8, -5.8), Vector2(5.8, -5.8),
+		Vector2(-5.8, 5.8), Vector2(5.8, 5.8)]
 
-	for offset in offsets:
+	for idx in range(offsets.size()):
+		var offset := offsets[idx]
 		var model := RESIDENTIAL_MODELS[_rng.randi_range(0, RESIDENTIAL_MODELS.size() - 1)]
-		if pattern % 2 == 1 and _rng.randf() < 0.4:
+		if (pattern + idx) % 3 == 1:
 			model = "cidade/residencial/predio_apartamentos"
+		elif (pattern + idx) % 5 == 0:
+			model = "cidade/comercial/predio_misto"
 		var yaw := _facing_yaw(offset)
-		_place(model, center + Vector3(offset.x, 0.0, offset.y), yaw, KIT)
-		if _rng.randf() < 0.4:
-			_place("cidade/mobiliario/lixeira", center + Vector3(offset.x + 2.4, 0.0,
-					offset.y - 2.4), _rng.randf_range(0.0, TAU), KIT)
+		_place(model, center + Vector3(offset.x, 0.0, offset.y), yaw, BLDG_KIT)
+		if _rng.randf() < 0.55:
+			_place("cidade/mobiliario/lixeira", center + Vector3(offset.x * 0.72, 0.0,
+					offset.y * 0.72), _rng.randf_range(0.0, TAU), KIT)
 
+	# Mid-block infill for denser Indian neighborhood clusters.
 	match pattern % 3:
 		0:
-			_place("cidade/residencial/predio_alto" if pattern % 2 == 0
-					else "cidade/mobiliario/parquinho", center, _rng.randf_range(0.0, TAU), KIT)
+			_place("cidade/residencial/predio_alto", center + Vector3(0.0, 0.0, -4.4), 0.0, BLDG_KIT)
+			_place("cidade/mobiliario/parquinho", center + Vector3(0.0, 0.0, 3.6), 0.0, KIT)
 		1:
-			_place("cidade/mobiliario/parquinho", center, 0.0, KIT)
-			_place("cidade/mobiliario/banco_praca", center + Vector3(0.0, 0.0, 2.8), 0.0, KIT)
+			_place("cidade/residencial/predio_apartamentos", center + Vector3(-5.8, 0.0, 0.0), PI * 0.5, BLDG_KIT)
+			_place("cidade/mobiliario/quiosque", center + Vector3(1.5, 0.0, 0.5), 0.2, BLDG_KIT)
+			_place("cidade/mobiliario/banco_praca", center + Vector3(0.0, 0.0, 3.2), 0.0, KIT)
 		_:
-			_place("cidade/mobiliario/quiosque", center, 0.4, KIT)
-			_place(_tree_model(true), center + Vector3(-2.6, 0.0, 0.4), 0.3, KIT)
+			_place("cidade/residencial/predio_alto", center + Vector3(5.8, 0.0, 0.0), -PI * 0.5, BLDG_KIT)
+			_place("cidade/mobiliario/quiosque", center + Vector3(-1.4, 0.0, 0.0), 0.4, BLDG_KIT)
+			_place(_tree_model(true), center + Vector3(-2.6, 0.0, 3.2), 0.3, KIT)
 
-	if _rng.randf() < 0.5:
-		_place("cidade/mobiliario/banco_praca", center + Vector3(_rng.randf_range(-8.0, 8.0),
-				0.0, _rng.randf_range(-8.0, 8.0)), _rng.randf_range(0.0, TAU), KIT)
+	if _rng.randf() < 0.7:
+		_place(_tree_model(true), center + Vector3(_rng.randf_range(-3.0, 3.0),
+				0.0, _rng.randf_range(-3.0, 3.0)), _rng.randf_range(0.0, TAU), KIT)
 
 
 ## Lush green border strictly inside the diorama bounds.
@@ -493,7 +507,7 @@ func _tree_model(flip: bool) -> String:
 		"cidade/vegetacao/arbustos",
 		"cidade/terreno/arvores_mata",
 	]
-	if flip and _rng.randf() < 0.14:
+	if flip and _rng.randf() < 0.07:
 		return "cidade/vegetacao/ipe_amarelo"
 	return green_models[_rng.randi_range(0, green_models.size() - 1)]
 
@@ -526,32 +540,31 @@ func _build_garden_square(center: Vector3) -> void:
 
 
 func _build_civic_center(center: Vector3) -> void:
-	_place("cidade/publicos/prefeitura", center + Vector3(0.0, 0.0, -1.6), PI, KIT)
+	_place("cidade/publicos/prefeitura", center + Vector3(0.0, 0.0, -1.6), PI, HERO_KIT)
 	for dx in [-6.4, 0.0, 6.4]:
 		_place("cidade/ruas/calcada", center + Vector3(dx, 0.0, 6.4), 0.0, KIT)
-	_flagpole(center + Vector3(-5.4, 0.0, 6.2), Color("#ff9933"))
-	_flagpole(center + Vector3(5.4, 0.0, 6.2), Color("#138808"))
+	_flagpole(center + Vector3(-5.4, 0.0, 6.2), Color("#d97724"))
+	_flagpole(center + Vector3(5.4, 0.0, 6.2), Color("#267338"))
 	_place("cidade/mobiliario/vaso_planta", center + Vector3(-2.4, 0.0, 5.2), 0.0, KIT)
 	_place("cidade/mobiliario/vaso_planta", center + Vector3(2.4, 0.0, 5.2), 0.0, KIT)
 	_place("cidade/mobiliario/semaforo", center + Vector3(8.8, 0.0, 9.2), PI * 0.5, KIT)
 
 
 func _build_school(center: Vector3) -> void:
-	_place("cidade/publicos/escola", center + Vector3(0.0, 0.0, -2.0), PI, KIT)
-	# Sports court beside the school building.
+	_place("cidade/publicos/escola", center + Vector3(0.0, 0.0, -2.0), PI, HERO_KIT)
 	_slab("Court", center + Vector3(4.6, 0.1, 6.2), Vector3(7.0, 0.14, 5.4),
-			Color("#3f7f5c"))
+			Color("#3b6b4c"))
 	for dx in [-3.0, 3.0]:
 		_slab("CourtLine", center + Vector3(4.6 + dx, 0.19, 6.2),
-				Vector3(0.1, 0.03, 5.4), Color("#f2f0e6"))
+				Vector3(0.1, 0.03, 5.4), Color("#cfcac0"))
 	_slab("CourtLine", center + Vector3(4.6, 0.19, 6.2), Vector3(7.0, 0.03, 0.1),
-			Color("#f2f0e6"))
-	_flagpole(center + Vector3(-7.4, 0.0, 6.4), Color("#ff9933"))
+			Color("#cfcac0"))
+	_flagpole(center + Vector3(-7.4, 0.0, 6.4), Color("#d97724"))
 	_place("cidade/mobiliario/parquinho", center + Vector3(-4.4, 0.0, 6.4), 0.0, KIT)
 
 
 func _build_hospital(center: Vector3) -> void:
-	_place("cidade/publicos/hospital", center + Vector3(0.0, 0.0, -1.6), PI, KIT)
+	_place("cidade/publicos/hospital", center + Vector3(0.0, 0.0, -1.6), PI, HERO_KIT)
 	for dx in [-3.2, 3.2]:
 		_place("cidade/ruas/calcada", center + Vector3(dx, 0.0, 6.2), 0.0, KIT)
 	_place("cidade/veiculos/ambulancia", center + Vector3(-5.6, 0.0, 6.6), PI * 0.5, KIT)
@@ -560,7 +573,7 @@ func _build_hospital(center: Vector3) -> void:
 
 
 func _build_fire_station(center: Vector3) -> void:
-	_place("cidade/publicos/bombeiros", center + Vector3(-3.4, 0.0, -4.2), 0.0, KIT)
+	_place("cidade/publicos/bombeiros", center + Vector3(-3.4, 0.0, -4.0), 0.0, BLDG_KIT)
 	_place("cidade/ruas/estacionamento", center + Vector3(2.6, 0.0, 4.2), 0.0, KIT)
 	_place("cidade/veiculos/caminhao_bombeiros", center + Vector3(2.0, 0.0, 4.6),
 			PI * 0.5, KIT)
@@ -570,7 +583,7 @@ func _build_fire_station(center: Vector3) -> void:
 
 
 func _build_transport_hub(center: Vector3) -> void:
-	_place("cidade/transporte/rodoviaria", center + Vector3(0.0, 0.0, -2.4), PI, KIT)
+	_place("cidade/transporte/rodoviaria", center + Vector3(0.0, 0.0, -2.4), PI, HERO_KIT)
 	_place("cidade/ruas/estacionamento", center + Vector3(-4.6, 0.0, 6.0), 0.0, KIT)
 	_place("cidade/veiculos/onibus", center + Vector3(-5.0, 0.0, 5.6), PI * 0.5, KIT)
 	_place("cidade/veiculos/onibus", center + Vector3(4.6, 0.0, 5.6), PI * 0.5, KIT)
@@ -579,10 +592,10 @@ func _build_transport_hub(center: Vector3) -> void:
 
 
 func _build_market(center: Vector3) -> void:
-	_place("cidade/comercial/feira_livre", center + Vector3(-1.2, 0.0, -1.8), PI, KIT)
-	_place("cidade/comercial/mercado", center + Vector3(6.4, 0.0, 6.0), -PI * 0.5, KIT)
-	_place("cidade/mobiliario/quiosque", center + Vector3(-6.6, 0.0, 6.4), 0.3, KIT)
-	_place("cidade/mobiliario/quiosque", center + Vector3(-3.0, 0.0, 7.6), -0.5, KIT)
+	_place("cidade/comercial/feira_livre", center + Vector3(-1.2, 0.0, -1.8), PI, HERO_KIT)
+	_place("cidade/comercial/mercado", center + Vector3(6.2, 0.0, 5.8), -PI * 0.5, BLDG_KIT)
+	_place("cidade/mobiliario/quiosque", center + Vector3(-6.4, 0.0, 6.2), 0.3, BLDG_KIT)
+	_place("cidade/mobiliario/quiosque", center + Vector3(-2.8, 0.0, 7.4), -0.5, BLDG_KIT)
 	_place("cidade/veiculos/caminhao", center + Vector3(2.6, 0.0, 7.0), PI * 0.5, KIT)
 	_place("cidade/veiculos/taxi", center + Vector3(-7.4, 0.0, 2.0), PI, KIT)
 	_scatter_trees(center + Vector3(4.0, 0.0, 8.0), 4.0, 2)
@@ -590,19 +603,19 @@ func _build_market(center: Vector3) -> void:
 
 func _build_commercial(center: Vector3, mall: bool) -> void:
 	if mall:
-		_place("cidade/comercial/shopping", center + Vector3(0.0, 0.0, -2.0), PI, KIT)
+		_place("cidade/comercial/shopping", center + Vector3(0.0, 0.0, -2.0), PI, HERO_KIT)
 		_place("cidade/ruas/estacionamento", center + Vector3(-4.8, 0.0, 6.0), 0.0, KIT)
 		for dx in [-6.6, -3.0]:
 			_place("cidade/veiculos/carro", center + Vector3(dx, 0.0, 5.4), PI * 0.5, KIT)
 		_place("cidade/veiculos/carro_eletrico", center + Vector3(-6.6, 0.0, 7.4),
 				PI * 0.5, KIT)
-		_place("cidade/comercial/posto_recarga", center + Vector3(6.6, 0.0, 6.4), 0.0, KIT)
+		_place("cidade/comercial/posto_recarga", center + Vector3(6.6, 0.0, 6.4), 0.0, BLDG_KIT)
 	else:
-		_place("cidade/comercial/escritorio", center + Vector3(-5.2, 0.0, -5.0), 0.0, KIT)
-		_place("cidade/comercial/loja_esquina", center + Vector3(3.4, 0.0, -4.0),
-				-PI * 0.5, KIT)
-		_place("cidade/comercial/banco", center + Vector3(-5.6, 0.0, 4.2), PI, KIT)
-		_place("cidade/comercial/restaurante", center + Vector3(4.0, 0.0, 4.4), PI, KIT)
+		_place("cidade/comercial/escritorio", center + Vector3(-5.2, 0.0, -4.8), 0.0, BLDG_KIT)
+		_place("cidade/comercial/loja_esquina", center + Vector3(3.6, 0.0, -4.0),
+				-PI * 0.5, BLDG_KIT)
+		_place("cidade/comercial/banco", center + Vector3(-5.4, 0.0, 4.4), PI, BLDG_KIT)
+		_place("cidade/comercial/restaurante", center + Vector3(4.2, 0.0, 4.4), PI, BLDG_KIT)
 		_place("cidade/veiculos/taxi", center + Vector3(0.8, 0.0, 8.4), PI * 0.5, KIT)
 		_place("cidade/mobiliario/vaso_planta", center + Vector3(-1.0, 0.0, 2.2), 0.0, KIT)
 		_place("cidade/mobiliario/lixeira", center + Vector3(1.2, 0.0, 2.2), 0.0, KIT)
@@ -804,66 +817,68 @@ func _tune_shared_materials(mesh: Mesh, grass_variant: String = "") -> void:
 				material.roughness = 0.95
 				_apply_triplanar(material, _tex_soil, 0.22)
 			"asfalto":
-				material.albedo_color = Color("#2a2e33")
+				material.albedo_color = Color("#262a2f")
 				material.roughness = 0.92
 				_apply_triplanar(material, _tex_asphalt, 0.30)
 				if not _asphalt_materials.has(material):
 					_asphalt_materials.append(material)
 			"piso":
-				material.albedo_color = Color("#b9b2a4")
+				material.albedo_color = Color("#a8a194")
 				material.roughness = 0.92
 				_apply_triplanar(material, _tex_concrete, 0.28)
 			"concreto":
-				material.albedo_color = Color("#c6bfb2")
+				material.albedo_color = Color("#b6afa2")
 				material.roughness = 0.90
 				_apply_triplanar(material, _tex_concrete, 0.28)
 			"concreto_escuro":
-				material.albedo_color = Color("#827d73")
+				material.albedo_color = Color("#7c776e")
 				material.roughness = 0.92
 			"parede":
-				material.albedo_color = Color("#d8cfc0")
+				material.albedo_color = Color("#cfc5b4")
 				material.roughness = 0.88
 				_apply_triplanar(material, _tex_plaster, 0.26)
 			"creme":
-				material.albedo_color = Color("#d2c7b4")
+				material.albedo_color = Color("#c8bea9")
 				material.roughness = 0.88
 				_apply_triplanar(material, _tex_plaster, 0.26)
 			"telhado_vermelho", "vermelho":
-				material.albedo_color = Color("#a65e44")
+				material.albedo_color = Color("#9c573f")
 				material.roughness = 0.86
 			"telhado_azul", "azul":
-				material.albedo_color = Color("#4f7a7d")
-				material.roughness = 0.84
+				material.albedo_color = Color("#496f72")
+				material.roughness = 0.86
 			"rosa", "flor_rosa":
-				material.albedo_color = Color("#b57c74")
+				material.albedo_color = Color("#a97369")
 				material.roughness = 0.88
 			"areia", "bege":
-				material.albedo_color = Color("#c7a97b")
+				material.albedo_color = Color("#bda076")
 				material.roughness = 0.90
 			"cinza":
-				material.albedo_color = Color("#8f8d88")
+				material.albedo_color = Color("#84827d")
 				material.roughness = 0.88
 			"metal":
-				material.albedo_color = Color("#8f8d88")
+				material.albedo_color = Color("#84827d")
 				material.metallic = 0.35
 				material.roughness = 0.55
 			"vidro", "vidro_escuro":
 				material.roughness = 0.18
+				if not _window_materials.has(material):
+					_window_materials.append(material)
 			"amarelo":
-				material.albedo_color = Color("#d4a72c")
-				material.roughness = 0.78
+				material.albedo_color = Color("#c99c2c")
+				material.roughness = 0.80
 				material.emission_enabled = false
 			"verde":
-				material.albedo_color = Color("#4e7d3c")
+				material.albedo_color = Color("#42673a")
 				material.roughness = 0.92
 			"verde_escuro", "verde_garrafa":
-				material.albedo_color = Color("#3f6b35")
+				material.albedo_color = Color("#34542c")
 				material.roughness = 0.92
 			"folha":
-				material.albedo_color = Color("#6b8e4e")
+				material.albedo_color = Color("#587a45")
 				material.roughness = 0.92
 			"flor_amarela":
-				material.albedo_color = Color("#c9a23f")
+				material.albedo_color = Color("#b89135")
 				material.roughness = 0.86
 			"madeira_escura", "marrom":
 				material.albedo_color = Color("#5c4332")

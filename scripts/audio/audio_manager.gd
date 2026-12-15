@@ -13,6 +13,9 @@ func _ready() -> void:
 	_add_player("flood", _make_rumble_loop(1.0, 0.22), true)
 	_add_player("alarm", _make_tone(880.0, 0.18, 0.5, true), false)
 	_add_player("siren", _make_sweep(520.0, 1180.0, 0.45, 0.45), false)
+	_add_player("thunder", _make_thunder(), false)
+	_add_player("pump", _make_sweep(140.0, 260.0, 0.28, 0.36), false)
+	_add_player("barrier", _make_tone(320.0, 0.09, 0.35, true), false)
 	_add_player("chime", _make_chime(), false)
 	_add_player("tick", _make_tone(1250.0, 0.035, 0.25, false), false)
 	_add_player("fanfare", _make_fanfare(), false)
@@ -144,6 +147,24 @@ func _make_fanfare() -> AudioStreamWAV:
 	return _make_stream(samples, false)
 
 
+func _make_thunder() -> AudioStreamWAV:
+	var seconds := 1.3
+	var count := int(MIX_RATE * seconds)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var prev := 0.0
+	var phase := 0.0
+	for i in range(count):
+		var t := float(i) / float(count)
+		phase += TAU * 42.0 / float(MIX_RATE)
+		var white := randf() * 2.0 - 1.0
+		prev = prev * 0.94 + white * 0.06
+		var crack := exp(-t * 18.0) * white * 0.45
+		var rumble := exp(-t * 2.2) * (prev * 0.8 + sin(phase) * 0.25)
+		samples[i] = clampf((crack + rumble) * 0.55, -1.0, 1.0)
+	return _make_stream(samples, false)
+
+
 func set_muted(value: bool) -> void:
 	muted = value
 	_apply_volume()
@@ -192,6 +213,18 @@ func play_alarm() -> void:
 
 func play_siren() -> void:
 	_play("siren")
+
+
+func play_thunder() -> void:
+	_play("thunder")
+
+
+func play_pump() -> void:
+	_play("pump")
+
+
+func play_barrier() -> void:
+	_play("barrier")
 
 
 func play_chime() -> void:

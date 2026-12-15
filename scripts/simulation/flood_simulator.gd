@@ -11,7 +11,8 @@ signal rain_toggled(raining: bool)
 const WATER_SIZE: float = 140.4
 const MAX_WATER_LEVEL: float = 3.0
 const MIN_WATER_LEVEL: float = -0.9
-const RAIN_RISE_RATE: float = 0.075
+const RAIN_RISE_RATE: float = 0.068
+const DRAIN_RATE: float = 0.025
 const RAIN_AREA: float = 78.0
 const RAIN_HEIGHT: float = 26.0
 const WATER_SHADER: String = "res://assets/shaders/water.gdshader"
@@ -19,6 +20,9 @@ const WATER_SHADER: String = "res://assets/shaders/water.gdshader"
 var water_level: float = MIN_WATER_LEVEL
 var rain_intensity: float = 0.0
 var rainfall_duration: float = 0.0
+var storm_active: bool = false
+var storm_elapsed: float = 0.0
+var sim_speed: float = 1.0
 
 var _water_plane: MeshInstance3D
 var _water_material: ShaderMaterial
@@ -129,10 +133,20 @@ func _build_splashes() -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
-	if rain_intensity > 0.0:
-		rainfall_duration += delta
-		water_level = minf(water_level + rain_intensity * RAIN_RISE_RATE * delta, MAX_WATER_LEVEL)
+	var dt := delta * sim_speed
+	_time += dt
+	if storm_active:
+		storm_elapsed += dt
+		rainfall_duration += dt
+		rain_intensity = _phase_intensity(storm_elapsed)
+		if storm_elapsed >= 90.0:
+			water_level = maxf(water_level - DRAIN_RATE * dt, MIN_WATER_LEVEL)
+		else:
+			water_level = minf(water_level + rain_intensity * RAIN_RISE_RATE * dt, MAX_WATER_LEVEL)
+		flood_level_changed.emit(water_level)
+	elif rain_intensity > 0.0:
+		rainfall_duration += dt
+		water_level = minf(water_level + rain_intensity * RAIN_RISE_RATE * dt, MAX_WATER_LEVEL)
 		flood_level_changed.emit(water_level)
 
 	_water_plane.position.y = water_level + sin(_time * 0.9) * 0.012
@@ -140,20 +154,68 @@ func _process(delta: float) -> void:
 
 	var raining := rain_intensity > 0.0
 	_rain.emitting = raining
+	_rain.amount = 2200 if rain_intensity >= 0.65 else 1100
 	_splashes.emitting = raining
 	_splashes.position.y = maxf(water_level, MIN_WATER_LEVEL) + 0.03
 	if _rain_material != null:
-		_rain_material.albedo_color.a = 0.4 + 0.32 * rain_intensity
+		_rain_material.albedo_color.a = 0.35 + 0.35 * rain_intensity
 	if _water_material != null:
 		_water_material.set_shader_parameter("flow_speed", 0.35 + 0.5 * rain_intensity)
+
+
+func _phase_intensity(elapsed: float) -> float:
+	if elapsed < 25.0:
+		return 0.40
+	if elapsed < 55.0:
+		return 0.78
+	if elapsed < 90.0:
+		return 1.0
+	return 0.22
+
+
+func storm_phase_name() -> String:
+	if not storm_active and rain_intensity <= 0.0:
+		return "CALM"
+	if storm_elapsed < 25.0:
+		return "LIGHT RAIN"
+	if storm_elapsed < 55.0:
+		return "HEAVY MONSOON"
+	if storm_elapsed < 90.0:
+		return "PEAK SURGE"
+	return "SUBSIDING"
+
+
+func storm_forecast_text() -> String:
+	if not storm_active and rain_intensity <= 0.0:
+		return "Pre-storm"
+	if storm_elapsed < 25.0:
+		return "Heavy in ~%ds" % int(ceil(25.0 - storm_elapsed))
+	if storm_elapsed < 55.0:
+		return "Surge in ~%ds" % int(ceil(55.0 - storm_elapsed))
+	if storm_elapsed < 90.0:
+		return "Peak (~%ds)" % int(ceil(90.0 - storm_elapsed))
+	return "Draining"
+
+
+func toggle_storm() -> void:
+	storm_active = not storm_active
+	if storm_active:
+		rain_intensity = _phase_intensity(storm_elapsed)
+	else:
+		rain_intensity = 0.0
+	rain_toggled.emit(storm_active)
+
+
+func drain_water(amount: float) -> void:
+	water_level = maxf(water_level - amount, MIN_WATER_LEVEL)
+	flood_level_changed.emit(water_level)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_event := event as InputEventKey
 		if key_event.pressed and not key_event.echo and key_event.keycode == KEY_SPACE:
-			rain_intensity = 0.0 if rain_intensity > 0.0 else 1.0
-			rain_toggled.emit(rain_intensity > 0.0)
+			toggle_storm()
 			get_viewport().set_input_as_handled()
 
 
@@ -164,6 +226,8 @@ var rainfall_intensity: float:
 
 
 func reset() -> void:
+	storm_active = false
+	storm_elapsed = 0.0
 	rain_intensity = 0.0
 	rainfall_duration = 0.0
 	water_level = MIN_WATER_LEVEL

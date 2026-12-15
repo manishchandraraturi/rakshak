@@ -6,20 +6,35 @@ const BACKEND_URL := "http://127.0.0.1:8000"
 const AI_POLL_INTERVAL := 1.5
 const MISSION_DURATION := 120.0
 const MAX_RESCUE_UNITS := 3
+const MAX_PUMP_CHARGES := 2
+const PUMP_RECHARGE_SEC := 35.0
 const WARNING_LEAD_TIME := 5.0
 const SPAWN_MIN := 6.0
 const SPAWN_MAX := 10.0
 const MAX_INCIDENTS := 5
 
+const CAM_DEFAULT_POS := Vector3(64, 78, 50)
+const CAM_DEFAULT_LOOK := Vector3(0, 0, -2)
+const CAM_DEFAULT_SIZE := 94.0
+
+const INCIDENT_TYPES: Array = [
+	{"name": "Medical Emergency", "unit": "ambulancia", "ttl": 34.0},
+	{"name": "Stranded Citizens", "unit": "caminhao_bombeiros", "ttl": 36.0},
+	{"name": "Blocked Drain / Pump Needed", "unit": "caminhao_pipa", "ttl": 38.0},
+	{"name": "Building Collapse Risk", "unit": "caminhao_bombeiros", "ttl": 32.0},
+	{"name": "Power Outage", "unit": "caminhao_bombeiros", "ttl": 40.0},
+	{"name": "Traffic Blocked", "unit": "caminhao_pipa", "ttl": 35.0},
+]
+
 const CALM_LIGHT := Color(1.0, 0.94, 0.84)
-const STORM_LIGHT := Color(0.54, 0.66, 0.82)
-const CALM_SKY_TOP := Color("#4a7fb5")
-const CALM_SKY_HORIZON := Color("#d7e3ee")
-const STORM_SKY_TOP := Color("#1b2635")
-const STORM_SKY_HORIZON := Color("#3a4a5c")
-const CALM_AMBIENT := Color(0.55, 0.65, 0.78)
-const STORM_AMBIENT := Color(0.30, 0.38, 0.50)
-const STORM_FOG := Color(0.16, 0.22, 0.30)
+const STORM_LIGHT := Color(0.50, 0.62, 0.78)
+const CALM_SKY_TOP := Color("#3c6e9f")
+const CALM_SKY_HORIZON := Color("#c9d6e2")
+const STORM_SKY_TOP := Color("#141e2b")
+const STORM_SKY_HORIZON := Color("#33475b")
+const CALM_AMBIENT := Color(0.42, 0.52, 0.66)
+const STORM_AMBIENT := Color(0.26, 0.34, 0.46)
+const STORM_FOG := Color(0.14, 0.20, 0.28)
 
 @onready var nagar01: Node3D = $Nagar01
 @onready var flood_simulator: FloodSimulator = $FloodSimulator
@@ -44,12 +59,23 @@ var mission_over: bool = false
 var time_left: float = MISSION_DURATION
 var _mission_time: float = 0.0
 var _paused: bool = false
+var _sim_speed: float = 1.0
+var _help_open: bool = false
 
 var rescue_units: int = MAX_RESCUE_UNITS
+var pump_charges: int = MAX_PUMP_CHARGES
+var _pump_recharge_timer: float = 0.0
+var _pumps_deployed: int = 0
+var _evac_ordered: bool = false
 var citizens_rescued: int = 0
+var _ignored_incidents: int = 0
+var _casualties: int = 0
 var response_times: Array[float] = []
 var incidents: Array[Dictionary] = []
 var _handled_incidents: int = 0
+var _advisor_state: Dictionary = {"action": "none", "zone_id": "", "text": "Monitoring Nagar-01", "confidence": 0}
+var _cam_pan := Vector2.ZERO
+var _cam_zoom: float = CAM_DEFAULT_SIZE
 
 var _http: HTTPRequest
 var _http_busy: bool = false
@@ -89,6 +115,11 @@ func _ready() -> void:
 	hud.toggle_ai_requested.connect(_toggle_ai)
 	hud.close_road_requested.connect(_toggle_road)
 	hud.dispatch_requested.connect(_dispatch_rescue)
+	hud.pump_requested.connect(_deploy_pump)
+	hud.evac_requested.connect(_toggle_evac)
+	hud.apply_advice_requested.connect(_apply_advisor_action)
+	hud.speed_requested.connect(_toggle_speed)
+	hud.help_requested.connect(_toggle_help)
 	hud.pause_requested.connect(_toggle_pause)
 	hud.restart_requested.connect(_restart_mission)
 	hud.storm_requested.connect(_toggle_storm)
@@ -102,26 +133,37 @@ func _ready() -> void:
 	zone_manager.set_ai_enabled(ai_enabled)
 	citizens.set_flood_level(flood_simulator.water_level)
 	traffic.set_flood_level(flood_simulator.water_level)
-	hud.set_weather("CALM", Color(0.85, 0.95, 1, 1))
+	hud.set_weather("CALM", Color(0.85, 0.95, 1, 1), "Pre-storm")
 	hud.set_rescue_units(rescue_units)
+	hud.set_pump_charges(pump_charges)
+	hud.set_speed_label(_sim_speed)
 	_update_hud()
 
 
 func _process(delta: float) -> void:
+	_update_camera_pan(delta)
 	if _paused:
 		return
+	var sim_dt := delta * _sim_speed
 	_update_storm()
-	_update_mood(delta)
+	_update_mood(sim_dt)
 	if mission_running:
-		time_left -= delta
-		_mission_time += delta
+		time_left -= sim_dt
+		_mission_time += sim_dt
+		if pump_charges < MAX_PUMP_CHARGES:
+			_pump_recharge_timer += sim_dt
+			if _pump_recharge_timer >= PUMP_RECHARGE_SEC:
+				_pump_recharge_timer = 0.0
+				pump_charges += 1
+				hud.set_pump_charges(pump_charges)
 		if time_left <= 0.0:
 			_end_mission()
 	citizens.set_flood_level(flood_simulator.water_level)
 	traffic.set_flood_level(flood_simulator.water_level)
-	_update_zones(delta)
+	_update_zones(sim_dt)
+	_update_incidents(sim_dt)
 	_poll_ai(delta)
-	_update_alerts(delta)
+	_update_alerts(sim_dt)
 	_sync_audio()
 	_update_hud()
 
@@ -135,13 +177,44 @@ func _setup_camera() -> void:
 		new_camera.name = "Camera"
 		add_child(new_camera)
 		cam = new_camera
-	cam.position = Vector3(64, 78, 50)
-	cam.look_at(Vector3(0, 0, -2), Vector3.UP)
+	_cam_pan = Vector2.ZERO
+	_cam_zoom = CAM_DEFAULT_SIZE
+	_apply_camera_transform()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = 138.0
 	cam.near = 0.5
 	cam.far = 700.0
 	cam.current = true
+
+
+func _apply_camera_transform() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var offset := Vector3(_cam_pan.x, 0.0, _cam_pan.y)
+	cam.position = CAM_DEFAULT_POS + offset
+	cam.look_at(CAM_DEFAULT_LOOK + offset, Vector3.UP)
+	cam.size = _cam_zoom
+
+
+func _update_camera_pan(delta: float) -> void:
+	var dir := Vector2.ZERO
+	if Input.is_key_pressed(KEY_LEFT):
+		dir.x -= 1.0
+		dir.y += 1.0
+	if Input.is_key_pressed(KEY_RIGHT):
+		dir.x += 1.0
+		dir.y -= 1.0
+	if Input.is_key_pressed(KEY_UP):
+		dir.x -= 1.0
+		dir.y -= 1.0
+	if Input.is_key_pressed(KEY_DOWN):
+		dir.x += 1.0
+		dir.y += 1.0
+	if dir.length_squared() > 0.0:
+		_cam_pan += dir.normalized() * 34.0 * delta
+		_cam_pan.x = clampf(_cam_pan.x, -26.0, 26.0)
+		_cam_pan.y = clampf(_cam_pan.y, -26.0, 26.0)
+		_apply_camera_transform()
 
 
 func _setup_light_and_environment() -> void:
@@ -149,9 +222,9 @@ func _setup_light_and_environment() -> void:
 	if _light != null:
 		_light.rotation_degrees = Vector3(-43, -34, 0)
 		_light.light_color = CALM_LIGHT
-		_light.light_energy = 1.05
+		_light.light_energy = 0.98
 		_light.shadow_enabled = true
-		_light.shadow_opacity = 0.55
+		_light.shadow_opacity = 0.58
 		_light.shadow_bias = 0.035
 		_light.shadow_blur = 1.5
 		_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -159,8 +232,8 @@ func _setup_light_and_environment() -> void:
 	_rim_light = get_node_or_null("RimLight") as DirectionalLight3D
 	if _rim_light != null:
 		_rim_light.rotation_degrees = Vector3(-16, 148, 0)
-		_rim_light.light_color = Color(0.55, 0.72, 0.92)
-		_rim_light.light_energy = 0.12
+		_rim_light.light_color = Color(0.48, 0.66, 0.88)
+		_rim_light.light_energy = 0.10
 		_rim_light.shadow_enabled = false
 
 	var world_environment := get_node_or_null("WorldEnvironment") as WorldEnvironment
@@ -174,8 +247,8 @@ func _setup_light_and_environment() -> void:
 	_sky_material.sky_top_color = CALM_SKY_TOP
 	_sky_material.sky_horizon_color = CALM_SKY_HORIZON
 	_sky_material.sky_curve = 0.16
-	_sky_material.ground_horizon_color = Color("#b8cbe0")
-	_sky_material.ground_bottom_color = Color("#1e2d3d")
+	_sky_material.ground_horizon_color = Color("#aebfd0")
+	_sky_material.ground_bottom_color = Color("#1a2633")
 	_sky_material.sun_angle_max = 18.0
 	var sky := Sky.new()
 	sky.sky_material = _sky_material
@@ -184,26 +257,26 @@ func _setup_light_and_environment() -> void:
 	_environment.sky = sky
 	_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_environment.ambient_light_color = CALM_AMBIENT
-	_environment.ambient_light_energy = 0.38
+	_environment.ambient_light_energy = 0.34
 	_environment.tonemap_mode = Environment.TONE_MAPPER_ACES
-	_environment.tonemap_exposure = 1.0
+	_environment.tonemap_exposure = 0.94
 	_environment.fog_enabled = false
 	_environment.fog_light_color = STORM_FOG
-	_environment.fog_light_energy = 0.5
+	_environment.fog_light_energy = 0.45
 	_environment.fog_density = 0.0
-	_environment.fog_aerial_perspective = 0.06
+	_environment.fog_aerial_perspective = 0.05
 	_environment.glow_enabled = true
-	_environment.glow_intensity = 0.12
-	_environment.glow_bloom = 0.02
-	_environment.glow_hdr_threshold = 1.25
+	_environment.glow_intensity = 0.08
+	_environment.glow_bloom = 0.01
+	_environment.glow_hdr_threshold = 1.3
 	_environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	_environment.adjustment_enabled = true
 	_environment.adjustment_brightness = 1.0
-	_environment.adjustment_contrast = 1.08
-	_environment.adjustment_saturation = 1.08
+	_environment.adjustment_contrast = 1.12
+	_environment.adjustment_saturation = 0.98
 
 
-## Natural daylight fades into a deep monsoon slate storm, with wet-road sheen & lightning.
+## Natural daylight fades into a deep monsoon slate storm, with wet-road sheen, thunder & lightning.
 func _update_mood(delta: float) -> void:
 	var target := 1.0 if flood_simulator.rain_intensity > 0.0 else 0.0
 	_storm = move_toward(_storm, target, delta * 0.55)
@@ -211,26 +284,27 @@ func _update_mood(delta: float) -> void:
 		nagar01.set_storm_wetness(_storm)
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 5.5, 0.0)
-	elif _storm > 0.55:
+	elif _storm > 0.55 and flood_simulator.rain_intensity >= 0.65:
 		_flash_timer -= delta
 		if _flash_timer <= 0.0:
 			_flash = 1.0
-			_flash_timer = _rng.randf_range(3.0, 8.0)
+			_flash_timer = _rng.randf_range(4.0, 9.0)
+			audio.play_thunder()
 
 	if _light != null:
 		_light.light_color = CALM_LIGHT.lerp(STORM_LIGHT, _storm).lerp(Color(0.86, 0.92, 1.0),
 				_flash * 0.65)
-		_light.light_energy = lerpf(1.05, 0.45, _storm) + _flash * 1.4
+		_light.light_energy = lerpf(0.98, 0.42, _storm) + _flash * 1.3
 	if _rim_light != null:
-		_rim_light.light_energy = lerpf(0.12, 0.38, _storm)
+		_rim_light.light_energy = lerpf(0.10, 0.36, _storm)
 	if _environment == null:
 		return
 	_environment.ambient_light_color = CALM_AMBIENT.lerp(STORM_AMBIENT, _storm)
-	_environment.ambient_light_energy = lerpf(0.38, 0.42, _storm) + _flash * 0.30
+	_environment.ambient_light_energy = lerpf(0.34, 0.40, _storm) + _flash * 0.25
 	_environment.fog_enabled = _storm > 0.02
 	_environment.fog_light_color = STORM_FOG
-	_environment.fog_density = lerpf(0.0, 0.0035, _storm)
-	_environment.fog_aerial_perspective = lerpf(0.0, 0.06, _storm)
+	_environment.fog_density = lerpf(0.0, 0.0032, _storm)
+	_environment.fog_aerial_perspective = lerpf(0.0, 0.05, _storm)
 	if _sky_material != null:
 		_sky_material.sky_top_color = CALM_SKY_TOP.lerp(STORM_SKY_TOP, _storm).lerp(
 				Color("#cad8f0"), _flash * 0.65)
@@ -253,9 +327,6 @@ func _update_storm() -> void:
 	var raining := flood_simulator.rain_intensity > 0.0
 	if raining and not mission_running and not mission_over:
 		_start_mission()
-	if raining and mission_running:
-		var ramp := 0.45 + (_mission_time / MISSION_DURATION) * 0.55
-		flood_simulator.rain_intensity = clampf(ramp, 0.45, 1.0)
 
 
 func _end_mission() -> void:
@@ -263,6 +334,7 @@ func _end_mission() -> void:
 	mission_over = true
 	time_left = 0.0
 	_pending_warnings.clear()
+	flood_simulator.storm_active = false
 	flood_simulator.rain_intensity = 0.0
 
 	var total_response := 0.0
@@ -273,9 +345,10 @@ func _end_mission() -> void:
 
 	var exposed := 0
 	for zone in zone_manager.zones:
-		if flood_simulator.water_level > zone.flood_threshold:
+		if flood_simulator.water_level - zone.local_drain_boost * 0.65 > zone.flood_threshold:
 			exposed += 1
 	var infra_saved := int(round((1.0 - float(exposed) / float(zone_manager.zones.size())) * 100.0))
+	var evac_stats := citizens.get_evac_stats()
 
 	var mode := "OFF — RULE FALLBACK"
 	if ai_enabled and ai_online:
@@ -285,28 +358,28 @@ func _end_mission() -> void:
 
 	var avg_latency := (_ai_latency_sum / float(_ai_latency_count)) if _ai_latency_count > 0 else ai_latency_ms
 
-	var score := citizens_rescued * 2 + infra_saved + rescue_units * 5 - int(total_response)
+	var score := citizens_rescued * 3 + int(evac_stats["sheltered"]) + infra_saved + rescue_units * 4 + _pumps_deployed * 4 - _ignored_incidents * 8 - int(total_response)
 	if ai_enabled and ai_online:
 		score += 12
 	var grade := "C"
-	if score >= 90:
+	if score >= 95:
 		grade = "S"
-	elif score >= 70:
+	elif score >= 75:
 		grade = "A"
-	elif score >= 50:
+	elif score >= 52:
 		grade = "B"
 
-	var verdict := "Verdict: Reactive mode delayed response and increased infrastructure damage."
+	var verdict := "AI OFF Comparison: Reactive mode delayed warnings and increased flood damage."
 	if ai_enabled and ai_online:
-		verdict = "Verdict: AI-assisted command reduced flood impact and response time."
+		verdict = "AI ON Comparison: OpenVINO forecasts enabled early road closures & faster dispatch."
 	elif ai_enabled:
-		verdict = "Verdict: AI enabled but offline; rule fallback limited prediction."
+		verdict = "Offline Fallback: Rule-based mode kept command operational without live AI."
 
 	var lines := PackedStringArray([
-		"Citizens Rescued: %d" % citizens_rescued,
-		"Avg Response Time: %.1f s" % total_response,
-		"Infrastructure Saved: %d%%" % infra_saved,
-		"Rescue Units Left: %d" % rescue_units,
+		"Citizens Rescued: %d  |  Sheltered: %d/%d" % [citizens_rescued, int(evac_stats["sheltered"]), int(evac_stats["total"])],
+		"Avg Response Time: %.1f s  |  Ignored Incidents: %d" % [total_response, _ignored_incidents],
+		"Infrastructure Saved: %d%%  |  Pumps Deployed: %d" % [infra_saved, _pumps_deployed],
+		"Rescue Units Left: %d  |  Casualties: %d" % [rescue_units, _casualties],
 		"AI Mode: %s" % mode,
 		"Avg AI Latency: %.2f ms" % avg_latency,
 		"",
@@ -322,11 +395,19 @@ func _restart_mission() -> void:
 	mission_running = false
 	mission_over = false
 	_paused = false
+	_sim_speed = 1.0
+	_help_open = false
 	time_left = MISSION_DURATION
 	_mission_time = 0.0
 	rescue_units = MAX_RESCUE_UNITS
+	pump_charges = MAX_PUMP_CHARGES
+	_pump_recharge_timer = 0.0
+	_pumps_deployed = 0
+	_evac_ordered = false
 	citizens_rescued = 0
 	_handled_incidents = 0
+	_ignored_incidents = 0
+	_casualties = 0
 	response_times.clear()
 	incidents.clear()
 	_pending_warnings.clear()
@@ -341,11 +422,19 @@ func _restart_mission() -> void:
 	_alert_text = ""
 	_alert_timer = 0.0
 	get_tree().paused = false
+	flood_simulator.sim_speed = 1.0
 	flood_simulator.reset()
 	zone_manager.reset_state()
 	zone_manager.set_ai_enabled(ai_enabled)
+	citizens.reset_citizens()
+	citizens.set_sim_speed(1.0)
+	traffic.set_sim_speed(1.0)
+	emergency_vehicles.set_sim_speed(1.0)
 	hud.hide_end_screen()
+	hud.set_help_visible(false)
+	hud.set_speed_label(1.0)
 	hud.set_rescue_units(rescue_units)
+	hud.set_pump_charges(pump_charges)
 	_update_hud()
 
 
@@ -402,17 +491,42 @@ func _trigger_incident(zone) -> void:
 		return
 	zone.incident_active = true
 	zone.rescued = false
-	var priority := "Critical" if zone.risk >= 0.85 else "High"
+	var itype: Dictionary = INCIDENT_TYPES[_rng.randi_range(0, INCIDENT_TYPES.size() - 1)]
+	var priority := "Critical" if zone.risk >= 0.85 else ("High" if zone.risk >= 0.55 else "Moderate")
 	if priority == "Critical" or priority == "High":
 		audio.play_alarm()
 	incidents.append({
 		"zone_id": zone.zone_id,
+		"type": String(itype["name"]),
+		"unit": String(itype["unit"]),
 		"priority": priority,
 		"time_spawned": _mission_time,
+		"countdown": float(itype["ttl"]),
 		"status": "active",
 	})
-	_alert_text = "%s INCIDENT IN %s - Dispatch rescue [E]" % [priority.to_upper(), zone.zone_id]
+	_alert_text = "%s: %s IN %s — Dispatch [E]" % [priority.to_upper(), String(itype["name"]).to_upper(), zone.zone_id]
 	_alert_timer = 4.0
+
+
+func _update_incidents(delta: float) -> void:
+	if incidents.is_empty():
+		return
+	var remaining: Array[Dictionary] = []
+	for inc in incidents:
+		inc["countdown"] = float(inc.get("countdown", 30.0)) - delta
+		if float(inc["countdown"]) <= 0.0:
+			_ignored_incidents += 1
+			_casualties += 1
+			var zid := String(inc["zone_id"])
+			var zone = zone_manager.get_zone(zid)
+			if zone != null:
+				zone.incident_active = false
+			_alert_text = "INCIDENT EXPIRED IN %s — Infrastructure damaged!" % zid
+			_alert_timer = 3.5
+			audio.play_alarm()
+		else:
+			remaining.append(inc)
+	incidents = remaining
 
 
 func _update_alerts(delta: float) -> void:
@@ -540,7 +654,7 @@ func _toggle_ai() -> void:
 
 
 func _toggle_road() -> void:
-	audio.play_ui_tick()
+	audio.play_barrier()
 	var zone = _selected_zone()
 	if zone == null:
 		_alert_text = "SELECT A ZONE FIRST (1-9 or click a zone marker)"
@@ -567,23 +681,130 @@ func _dispatch_rescue() -> void:
 		return
 
 	rescue_units -= 1
+	var unit_model := "cidade/veiculos/ambulancia"
 	var incident: Variant = _pop_incident(zone.zone_id)
 	if incident != null:
 		var response: float = maxf(_mission_time - float(incident.get("time_spawned", _mission_time)), 0.0)
 		response_times.append(response)
+		unit_model = "cidade/veiculos/" + String(incident.get("unit", "ambulancia"))
 	citizens_rescued += _rng.randi_range(1, 2)
 	_handled_incidents += 1
 	zone.incident_active = false
 	zone.rescued = true
-	_alert_text = "RESCUE COMPLETE IN %s" % zone.zone_id
+	_alert_text = "RESCUE DISPATCHED TO %s" % zone.zone_id
 	_alert_timer = 3.0
 	hud.set_rescue_units(rescue_units)
 	audio.play_siren()
-	_animate_rescue(zone)
+	_animate_rescue(zone, unit_model)
 
 
-func _animate_rescue(zone) -> void:
-	var packed := ModelLibrary.scene("cidade/veiculos/ambulancia")
+func _deploy_pump() -> void:
+	var zone = _selected_zone()
+	if zone == null:
+		_alert_text = "SELECT A ZONE FIRST (1-9 or click a zone marker)"
+		_alert_timer = 3.0
+		return
+	if pump_charges <= 0:
+		_alert_text = "PUMPS RECHARGING (~%ds)" % int(ceil(PUMP_RECHARGE_SEC - _pump_recharge_timer))
+		_alert_timer = 3.0
+		return
+	pump_charges -= 1
+	_pumps_deployed += 1
+	zone_manager.deploy_pump(zone)
+	flood_simulator.drain_water(0.08)
+	# Also resolve Blocked Drain incident if present in this zone.
+	var inc: Variant = _pop_incident_if_drain(zone.zone_id)
+	if inc != null:
+		zone.incident_active = false
+		zone.rescued = true
+		_handled_incidents += 1
+	hud.set_pump_charges(pump_charges)
+	audio.play_pump()
+	_spawn_burst(zone.world_position, "PUMPED", Color("#38bdf8"))
+	_alert_text = "PUMP DEPLOYED IN %s — Water drained & drainage boosted" % zone.zone_id
+	_alert_timer = 3.0
+
+
+func _pop_incident_if_drain(zone_id: String) -> Variant:
+	for index in range(incidents.size()):
+		var inc := incidents[index]
+		if String(inc["zone_id"]) == zone_id and String(inc.get("type", "")).find("Drain") >= 0:
+			return incidents.pop_at(index)
+	return null
+
+
+func _toggle_evac() -> void:
+	_evac_ordered = not _evac_ordered
+	citizens.set_evac_ordered(_evac_ordered)
+	var zone = _selected_zone()
+	if zone != null and _evac_ordered:
+		zone.evacuated = true
+	audio.play_ui_tick()
+	_alert_text = "SHELTER EVACUATION ORDERED — Citizens moving on sidewalks" if _evac_ordered else "EVACUATION ORDER CLEARED"
+	_alert_timer = 3.0
+
+
+func _toggle_speed() -> void:
+	_sim_speed = 2.0 if _sim_speed < 1.5 else 1.0
+	flood_simulator.sim_speed = _sim_speed
+	citizens.set_sim_speed(_sim_speed)
+	traffic.set_sim_speed(_sim_speed)
+	emergency_vehicles.set_sim_speed(_sim_speed)
+	hud.set_speed_label(_sim_speed)
+	audio.play_ui_tick()
+	_alert_text = "SIMULATION SPEED: %dx" % int(round(_sim_speed))
+	_alert_timer = 1.8
+
+
+func _toggle_help() -> void:
+	_help_open = not _help_open
+	hud.set_help_visible(_help_open)
+	audio.play_ui_tick()
+
+
+func _apply_advisor_action() -> void:
+	var adv := _compute_advisor()
+	var action := String(adv.get("action", "none"))
+	var zid := String(adv.get("zone_id", ""))
+	if action == "none" or zid == "":
+		return
+	zone_manager.select_zone(zid)
+	match action:
+		"rescue":
+			_dispatch_rescue()
+		"pump":
+			_deploy_pump()
+		"road":
+			_toggle_road()
+		"evac":
+			if not _evac_ordered:
+				_toggle_evac()
+	_update_hud()
+
+
+func _spawn_burst(target: Vector3, label_text: String, col: Color) -> void:
+	var burst := Label3D.new()
+	burst.text = label_text
+	burst.font_size = 72
+	burst.pixel_size = 0.02
+	burst.outline_size = 24
+	burst.outline_modulate = Color(0.02, 0.06, 0.08, 0.95)
+	burst.modulate = col
+	burst.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	burst.no_depth_test = true
+	burst.render_priority = 6
+	burst.position = target + Vector3(0.0, 2.4, 0.0)
+	add_child(burst)
+	var burst_tween := create_tween()
+	burst_tween.tween_property(burst, "position:y", target.y + 4.2, 1.0)
+	burst_tween.parallel().tween_property(burst, "modulate:a", 0.0, 1.0)
+	burst_tween.finished.connect(burst.queue_free)
+
+
+func _animate_rescue(zone, unit_model: String = "cidade/veiculos/ambulancia") -> void:
+	var packed := ModelLibrary.scene(unit_model)
+	if packed == null:
+		packed = ModelLibrary.scene("cidade/veiculos/ambulancia")
 	if packed == null:
 		return
 	var vehicle := packed.instantiate() as Node3D
@@ -723,6 +944,20 @@ func _unhandled_input(event: InputEvent) -> void:
 				_toggle_road()
 			KEY_E:
 				_dispatch_rescue()
+			KEY_Q:
+				_deploy_pump()
+			KEY_F:
+				_toggle_evac()
+			KEY_G:
+				_apply_advisor_action()
+			KEY_H:
+				_toggle_help()
+			KEY_TAB:
+				_toggle_speed()
+			KEY_HOME:
+				_cam_pan = Vector2.ZERO
+				_cam_zoom = CAM_DEFAULT_SIZE
+				_apply_camera_transform()
 			KEY_P:
 				_toggle_pause()
 			KEY_R:
@@ -739,6 +974,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mouse := event as InputEventMouseButton
 		if mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
 			_pick_zone_at(mouse.position)
+		elif mouse.pressed and mouse.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_cam_zoom = clampf(_cam_zoom - 5.0, 64.0, 118.0)
+			_apply_camera_transform()
+		elif mouse.pressed and mouse.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_cam_zoom = clampf(_cam_zoom + 5.0, 64.0, 118.0)
+			_apply_camera_transform()
 	elif event is InputEventMouseMotion:
 		_hover_zone_at((event as InputEventMouseMotion).position)
 
@@ -758,8 +999,7 @@ func _toggle_pause() -> void:
 
 
 func _toggle_storm() -> void:
-	flood_simulator.rain_intensity = 0.0 if flood_simulator.rain_intensity > 0.0 else 1.0
-	flood_simulator.rain_toggled.emit(flood_simulator.rain_intensity > 0.0)
+	flood_simulator.toggle_storm()
 	audio.play_ui_tick()
 
 
@@ -798,9 +1038,11 @@ func _update_hud() -> void:
 	var seconds := remaining % 60
 	hud.set_mission_time(minutes, seconds)
 	hud.set_mission_progress(time_left / MISSION_DURATION)
-	hud.set_weather(_weather_text(), _weather_color())
+	hud.set_weather(_weather_text(), _weather_color(), flood_simulator.storm_forecast_text())
 	hud.set_water(flood_simulator.water_level)
 	hud.set_alert_level(_alert_level())
+	var evac_stats := citizens.get_evac_stats()
+	hud.set_shelter_stats(int(evac_stats["sheltered"]), int(evac_stats["total"]))
 	hud.set_ai_status(_ai_status_text(), ai_enabled and ai_online)
 	if _alert_text == "" and not ai_enabled and not mission_over:
 		hud.set_alert("AI OFF — REACTIVE MODE (Rule Fallback)")
@@ -811,7 +1053,10 @@ func _update_hud() -> void:
 			ai_enabled, zone_manager.selected_zone_id, zone_manager.hovered_zone_id, zone_manager)
 	hud.set_incidents(_incident_text())
 	hud.set_forecast(_forecast_text())
+	_advisor_state = _compute_advisor()
+	hud.set_advisor(String(_advisor_state["text"]), String(_advisor_state["action"]) != "none")
 	hud.set_rescue_units(rescue_units)
+	hud.set_pump_charges(pump_charges)
 	var vignette := 0.0
 	if _alert_level() == "CRITICAL":
 		vignette = 0.24 + 0.08 * sin(_mission_time * 4.0)
@@ -823,19 +1068,19 @@ func _update_hud() -> void:
 
 
 func _weather_text() -> String:
-	if flood_simulator.rain_intensity <= 0.0:
-		return "CALM"
-	if flood_simulator.water_level > 1.5 or flood_simulator.rain_intensity > 0.8:
-		return "SEVERE FLOOD"
-	return "MONSOON RAIN"
+	return flood_simulator.storm_phase_name()
 
 
 func _weather_color() -> Color:
 	match _weather_text():
-		"SEVERE FLOOD":
+		"PEAK SURGE":
+			return Color("#ff3b52")
+		"HEAVY MONSOON":
 			return Color("#ff8a3d")
-		"MONSOON RAIN":
-			return Color("#9fd8ff")
+		"LIGHT RAIN":
+			return Color("#7ec8f2")
+		"SUBSIDING":
+			return Color("#9fd8a8")
 		_:
 			return Color("#8fd8a0")
 
@@ -967,27 +1212,66 @@ func _recommended_action(zone) -> String:
 	return "Monitor"
 
 
+func _compute_advisor() -> Dictionary:
+	if not ai_enabled:
+		return {"action": "none", "zone_id": "", "text": "AI OFF — Manual command only", "confidence": 0}
+	if not incidents.is_empty() and rescue_units > 0:
+		var sorted_inc := incidents.duplicate()
+		sorted_inc.sort_custom(_compare_incidents)
+		var top_inc: Dictionary = sorted_inc[0]
+		var zid := String(top_inc["zone_id"])
+		return {
+			"action": "rescue",
+			"zone_id": zid,
+			"text": "Dispatch Rescue to %s (%s, %ds left)" % [zid, String(top_inc.get("type", "Incident")), int(ceil(float(top_inc.get("countdown", 30.0))))],
+			"confidence": 94,
+		}
+	var sorted_z := zone_manager.zones.duplicate()
+	sorted_z.sort_custom(func(a, b): return a.risk > b.risk)
+	if not sorted_z.is_empty():
+		var z = sorted_z[0]
+		if z.water_depth > 0.15 and not z.pumped and pump_charges > 0:
+			return {
+				"action": "pump",
+				"zone_id": z.zone_id,
+				"text": "Deploy Pump to %s (depth %.2fm, %d%% conf)" % [z.zone_id, z.water_depth, int(round(z.risk * 100.0))],
+				"confidence": int(round(z.risk * 100.0)),
+			}
+		if z.risk >= 0.6 and not z.closed_road:
+			return {
+				"action": "road",
+				"zone_id": z.zone_id,
+				"text": "Close Road %s (%d%% flood risk)" % [z.zone_id, int(round(z.risk * 100.0))],
+				"confidence": int(round(z.risk * 100.0)),
+			}
+		if z.risk >= 0.45 and not _evac_ordered:
+			return {
+				"action": "evac",
+				"zone_id": z.zone_id,
+				"text": "Order Shelter Evacuation (%s at %d%%)" % [z.zone_id, int(round(z.risk * 100.0))],
+				"confidence": int(round(z.risk * 100.0)),
+			}
+	return {"action": "none", "zone_id": "", "text": "All zones monitored — No urgent action", "confidence": 90}
+
+
 func _incident_text() -> String:
 	if incidents.is_empty():
 		return "No active incidents"
 	var sorted := incidents.duplicate()
 	sorted.sort_custom(_compare_incidents)
-	var lines := PackedStringArray(["[color=#7f8b99]Active: %d[/color]" % incidents.size()])
+	var lines := PackedStringArray(["[color=#7f8b99]Active: %d  |  Ignored: %d[/color]" % [incidents.size(), _ignored_incidents]])
 	for incident in sorted:
-		var zone = zone_manager.get_zone(String(incident["zone_id"]))
-		var risk := 0.0
-		if zone != null:
-			risk = zone.risk
-		var elapsed := maxf(_mission_time - float(incident["time_spawned"]), 0.0)
+		var zid := String(incident["zone_id"])
+		var itype := String(incident.get("type", "Incident"))
+		var ttl := int(ceil(maxf(float(incident.get("countdown", 0.0)), 0.0)))
 		var priority := String(incident["priority"])
-		var priority_color := "#ff3b52" if priority == "Critical" else "#ff8a3d"
-		lines.append("[color=%s]%s[/color]  %s  risk %.2f  %.0fs" % [
-			priority_color, String(incident["zone_id"]), priority, risk, elapsed])
+		var priority_color := "#ff3b52" if priority == "Critical" else ("#ff8a3d" if priority == "High" else "#f2c94c")
+		lines.append("[color=%s]%s[/color] %s — %ds" % [priority_color, zid, itype, ttl])
 	return "\n".join(lines)
 
 
 func _compare_incidents(a: Dictionary, b: Dictionary) -> bool:
-	var order := {"Critical": 0, "High": 1}
+	var order := {"Critical": 0, "High": 1, "Moderate": 2}
 	var priority_a: int = order.get(String(a["priority"]), 2)
 	var priority_b: int = order.get(String(b["priority"]), 2)
 	if priority_a != priority_b:

@@ -75,11 +75,17 @@ Open `E:\Projects\rakshak\project.godot` in **Godot 4.8** and press **F5** (or r
 
 | Input | Action |
 |---|---|
-| `SPACE` | Start / stop monsoon storm |
+| `SPACE` | Start / stop multi-phase monsoon storm (`Light Rain` → `Heavy Monsoon` → `Peak Surge` → `Subsiding`) |
 | `1`–`9` or Click Zone / Badge | Select zone (`Z01`–`Z12`) |
 | `C` | Close / reopen selected zone road (deploys barrier & reroutes vehicles) |
-| `E` | Dispatch rescue ambulance along road graph to active incident |
+| `E` | Dispatch matching rescue unit (`Ambulance` / `Fire` / `Pump`) along road graph to active incident |
+| `Q` | Deploy Pump / Sandbag to drain water & boost local drainage in selected zone |
+| `F` | Order citizen evacuation along sidewalks to Relief Shelter (`SHELTER X/18`) |
+| `G` | Apply AI Advisor recommended action |
 | `T` | Toggle AI ON (OpenVINO CPU) / OFF (Reactive Rule Fallback) |
+| `Tab` | Toggle simulation speed (`1x` / `2x`) |
+| `H` | Toggle Track 1 PS01 Briefing & Controls overlay |
+| `Arrows` / `Wheel` / `Home` | Pan, zoom, and reset camera |
 | `P` | Pause / resume mission |
 | `R` | Restart mission |
 | `M` | Mute / unmute procedural audio |

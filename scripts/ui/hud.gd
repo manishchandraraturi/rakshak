@@ -4,6 +4,11 @@ class_name GameHUD
 signal toggle_ai_requested
 signal close_road_requested
 signal dispatch_requested
+signal pump_requested
+signal evac_requested
+signal apply_advice_requested
+signal speed_requested
+signal help_requested
 signal pause_requested
 signal restart_requested
 signal storm_requested
@@ -26,10 +31,15 @@ const COLOR_AI_OFFLINE := Color("#ff3b52")
 @onready var mission_progress: ProgressBar = $TopBar/TopRow/MissionBlock/MissionProgress
 @onready var weather_label: Label = $TopBar/TopRow/WeatherPill/WeatherLabel
 @onready var weather_pill: PanelContainer = $TopBar/TopRow/WeatherPill
+@onready var forecast_sub: Label = $TopBar/TopRow/ForecastSub
 @onready var water_label: Label = $TopBar/TopRow/WaterBlock/WaterLabel
 @onready var water_gauge: ProgressBar = $TopBar/TopRow/WaterBlock/WaterGauge
 @onready var alert_badge: PanelContainer = $TopBar/TopRow/AlertBadge
 @onready var alert_label: Label = $TopBar/TopRow/AlertBadge/AlertLabel
+@onready var shelter_label: Label = $TopBar/TopRow/ShelterBlock/ShelterLabel
+@onready var shelter_gauge: ProgressBar = $TopBar/TopRow/ShelterBlock/ShelterGauge
+@onready var button_speed: Button = $TopBar/TopRow/BtnSpeed
+@onready var button_help: Button = $TopBar/TopRow/BtnHelp
 @onready var ai_pill: PanelContainer = $TopBar/TopRow/AIPill
 @onready var ai_label: Label = $TopBar/TopRow/AIPill/AILabel
 @onready var alert_banner: PanelContainer = $AlertBanner
@@ -52,19 +62,25 @@ const COLOR_AI_OFFLINE := Color("#ff3b52")
 @onready var ai_action_label: Label = $ZonePanel/ZoneBody/DetailBlock/AIActionLabel
 @onready var button_close_road_card: Button = $ZonePanel/ZoneBody/DetailBlock/ZoneButtons/BtnCloseRoad
 @onready var button_dispatch_card: Button = $ZonePanel/ZoneBody/DetailBlock/ZoneButtons/BtnDispatch
+@onready var button_pump_card: Button = $ZonePanel/ZoneBody/DetailBlock/ZoneButtons/BtnPumpCard
 
 @onready var incident_list: RichTextLabel = $IncidentPanel/IncidentBody/IncidentList
 @onready var forecast_list: RichTextLabel = $IncidentPanel/IncidentBody/ForecastList
+@onready var advisor_text: Label = $IncidentPanel/IncidentBody/AdvisorText
+@onready var button_apply_advice: Button = $IncidentPanel/IncidentBody/AdvisorHeader/BtnApplyAdvice
 
 @onready var button_toggle_ai: Button = $BottomBar/ControlRow/BtnToggleAI
 @onready var button_close_road: Button = $BottomBar/ControlRow/BtnCloseRoad
 @onready var button_dispatch: Button = $BottomBar/ControlRow/BtnDispatch
+@onready var button_pump: Button = $BottomBar/ControlRow/BtnPump
+@onready var button_evac: Button = $BottomBar/ControlRow/BtnEvac
 @onready var button_pause: Button = $BottomBar/ControlRow/BtnPause
 @onready var button_restart_bar: Button = $BottomBar/ControlRow/BtnRestart
 @onready var button_storm: Button = $BottomBar/ControlRow/BtnStorm
 @onready var button_fullscreen: Button = $BottomBar/ControlRow/BtnFullscreen
 @onready var button_mute: Button = $BottomBar/ControlRow/BtnMute
 
+@onready var pump_chip_label: Label = $BottomBar/ControlRow/RescueGroup/PumpChip/Label
 @onready var rescue_unit_panels: Array[PanelContainer] = [
 	$BottomBar/ControlRow/RescueGroup/Unit1,
 	$BottomBar/ControlRow/RescueGroup/Unit2,
@@ -75,6 +91,9 @@ const COLOR_AI_OFFLINE := Color("#ff3b52")
 	$BottomBar/ControlRow/RescueGroup/Unit2/Label,
 	$BottomBar/ControlRow/RescueGroup/Unit3/Label,
 ]
+
+@onready var help_overlay: Control = $HelpOverlay
+@onready var button_close_help: Button = $HelpOverlay/HelpPanel/HelpBody/BtnCloseHelp
 
 @onready var end_screen: Control = $EndScreen
 @onready var grade_label: Label = $EndScreen/SummaryPanel/SummaryBody/GradeLabel
@@ -99,6 +118,13 @@ func _ready() -> void:
 	button_close_road_card.pressed.connect(func(): close_road_requested.emit())
 	button_dispatch.pressed.connect(func(): dispatch_requested.emit())
 	button_dispatch_card.pressed.connect(func(): dispatch_requested.emit())
+	button_pump.pressed.connect(func(): pump_requested.emit())
+	button_pump_card.pressed.connect(func(): pump_requested.emit())
+	button_evac.pressed.connect(func(): evac_requested.emit())
+	button_apply_advice.pressed.connect(func(): apply_advice_requested.emit())
+	button_speed.pressed.connect(func(): speed_requested.emit())
+	button_help.pressed.connect(func(): help_requested.emit())
+	button_close_help.pressed.connect(func(): help_requested.emit())
 	button_pause.pressed.connect(func(): pause_requested.emit())
 	button_restart_bar.pressed.connect(func(): restart_requested.emit())
 	button_restart.pressed.connect(func(): restart_requested.emit())
@@ -107,12 +133,16 @@ func _ready() -> void:
 	button_mute.pressed.connect(func(): mute_requested.emit())
 
 	end_screen.visible = false
+	help_overlay.visible = false
 	alert_banner.visible = false
 	set_alert_level("LOW")
 	set_zone_empty()
 	set_incidents("No active incidents")
 	set_forecast("All zones stable")
+	set_advisor("Monitoring Nagar-01", false)
 	set_rescue_units(3)
+	set_pump_charges(2)
+	set_shelter_stats(0, 18)
 	set_vignette(0.0)
 
 
@@ -181,6 +211,10 @@ func update_zone_badges(zones: Array, cam: Camera3D, ai_enabled: bool,
 			tag.visible = true
 			tag.text = "!"
 			tag.add_theme_color_override("font_color", COLOR_CRITICAL)
+		elif zone.pumped:
+			tag.visible = true
+			tag.text = "PUMP"
+			tag.add_theme_color_override("font_color", Color("#38bdf8"))
 		elif ai_enabled and zone.risk >= 0.3:
 			tag.visible = true
 			tag.text = "%d%%" % int(round(zone.risk * 100.0))
@@ -248,10 +282,12 @@ func set_mission_progress(value: float) -> void:
 	mission_progress.value = clampf(value * 100.0, 0.0, 100.0)
 
 
-func set_weather(text: String, color: Color = Color(0.85, 0.95, 1, 1)) -> void:
+func set_weather(text: String, color: Color = Color(0.85, 0.95, 1, 1), forecast_text: String = "") -> void:
 	weather_label.text = text
 	weather_label.add_theme_color_override("font_color", color)
 	weather_pill.add_theme_stylebox_override("panel", _chip_style(color))
+	if forecast_sub != null:
+		forecast_sub.text = forecast_text
 
 
 func set_water(level: float) -> void:
@@ -260,6 +296,20 @@ func set_water(level: float) -> void:
 	water_label.add_theme_color_override("font_color",
 			Color("#38bdf8") if street_depth > 0.2 else Color("#a9b4c0"))
 	water_gauge.value = clampf(street_depth, 0.0, 3.0)
+
+
+func set_shelter_stats(sheltered: int, total: int) -> void:
+	shelter_label.text = "SHELTER %d/%d" % [sheltered, total]
+	shelter_gauge.max_value = float(maxi(total, 1))
+	shelter_gauge.value = float(sheltered)
+
+
+func set_speed_label(speed: float) -> void:
+	button_speed.text = "[Tab] %dx" % int(round(speed))
+
+
+func set_help_visible(show_help: bool) -> void:
+	help_overlay.visible = show_help
 
 
 func set_alert_level(text: String) -> void:
@@ -298,9 +348,9 @@ func set_alert(text: String) -> void:
 	alert_banner_text.text = text
 	alert_banner.visible = text != ""
 	if text != "":
-		alert_banner.position.y = 58.0
+		alert_banner.position.y = 56.0
 		var tween := create_tween()
-		tween.tween_property(alert_banner, "position:y", 62.0, 0.16)
+		tween.tween_property(alert_banner, "position:y", 60.0, 0.16)
 
 
 func set_zone_empty() -> void:
@@ -317,14 +367,6 @@ func set_zone_selected_header(zid: String, area_name: String) -> void:
 	zone_badge.text = zid
 	zone_name.text = area_name
 	zone_panel.reset_size()
-
-
-func set_zone_badge(text: String) -> void:
-	zone_badge.text = text
-
-
-func set_zone_name(text: String) -> void:
-	zone_name.text = text
 
 
 func set_zone_risk(value: float, ai_enabled: bool, fallback: bool) -> void:
@@ -388,6 +430,17 @@ func set_forecast(text: String) -> void:
 	forecast_list.text = text
 
 
+func set_advisor(text: String, actionable: bool) -> void:
+	advisor_text.text = text
+	button_apply_advice.disabled = not actionable
+
+
+func set_pump_charges(charges: int) -> void:
+	pump_chip_label.text = "PUMP x%d" % charges
+	pump_chip_label.add_theme_color_override("font_color",
+			Color("#38bdf8") if charges > 0 else Color("#64748b"))
+
+
 func set_rescue_units(count: int) -> void:
 	for index in range(rescue_unit_panels.size()):
 		var panel := rescue_unit_panels[index]
@@ -399,8 +452,8 @@ func set_rescue_units(count: int) -> void:
 		style.border_color = Color(color.r, color.g, color.b, 0.9 if active else 0.4)
 		style.set_border_width_all(1)
 		style.set_corner_radius_all(6)
-		style.content_margin_left = 7.0
-		style.content_margin_right = 7.0
+		style.content_margin_left = 6.0
+		style.content_margin_right = 6.0
 		style.content_margin_top = 3.0
 		style.content_margin_bottom = 3.0
 		panel.add_theme_stylebox_override("panel", style)
@@ -427,9 +480,9 @@ func _chip_style(color: Color) -> StyleBoxFlat:
 	style.bg_color = Color(color.r, color.g, color.b, 0.16)
 	style.border_color = Color(color.r, color.g, color.b, 0.85)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(10)
-	style.content_margin_left = 10.0
-	style.content_margin_right = 10.0
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 8.0
+	style.content_margin_right = 8.0
 	style.content_margin_top = 3.0
 	style.content_margin_bottom = 3.0
 	return style

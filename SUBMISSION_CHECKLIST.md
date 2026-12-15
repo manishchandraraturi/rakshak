@@ -7,6 +7,7 @@
 - [x] All `.gd` scripts pass `godot --headless --check-only` with 0 errors and 0 warnings
 - [x] All vehicles (`Traffic`, `EmergencyVehicles`, dispatched `RescueVehicle`) stay strictly on road centerlines (`ROAD_Y = 0.128`) and stop/reroute at closed barriers
 - [x] All citizens walk strictly on concrete sidewalks/crosswalks (`SIDEWALK_Y = 0.224`) and evacuate along sidewalks to the Relief Shelter during floods
+- [x] Multi-phase monsoon storm (`Calm` → `Light Rain` → `Heavy Monsoon` → `Peak Surge` → `Subsiding`), 6 incident types with countdowns, `[Q]` Pump, `[F]` Evacuation, `[G]` AI Advisor, `[Tab]` 1x/2x speed, `[H]` Help overlay
 - [x] `README.md`, `CREDITS.md`, and `SUBMISSION_CHECKLIST.md` complete
 - [x] `.gitignore` excludes `.godot/`, `_external/`, `*.tmp`, `*.import`, `__pycache__/`, `ai/backend/.deps_installed`
 

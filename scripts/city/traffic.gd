@@ -26,6 +26,7 @@ const SPAWN_NODES: Array[String] = [
 
 var _vehicles: Array[Dictionary] = []
 var _flood: float = -0.9
+var _sim_speed: float = 1.0
 var _zone_manager: ZoneManager = null
 var _rng := RandomNumberGenerator.new()
 
@@ -46,6 +47,10 @@ func set_zone_manager(zm: ZoneManager) -> void:
 
 func set_flood_level(level: float) -> void:
 	_flood = level
+
+
+func set_sim_speed(speed: float) -> void:
+	_sim_speed = speed
 
 
 func _spawn(index: int, model_path: String, start_id: String, speed: float) -> void:
@@ -172,8 +177,7 @@ func _process(delta: float) -> void:
 		var direction := target - node.position
 		direction.y = 0.0
 		var dist := direction.length()
-		var speed := float(vehicle["speed"])
-
+		var speed := float(vehicle["speed"]) * _sim_speed
 		if dist <= maxf(0.18, speed * delta):
 			node.position = target
 			node.position.y = RoadNetwork.ROAD_Y

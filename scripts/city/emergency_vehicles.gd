@@ -10,6 +10,7 @@ const FLASH_SPEED: float = 7.0
 
 var _vehicles: Array[Dictionary] = []
 var _time: float = 0.0
+var _sim_speed: float = 1.0
 var _zone_manager: ZoneManager = null
 
 
@@ -24,6 +25,10 @@ func _ready() -> void:
 
 func set_zone_manager(zm: ZoneManager) -> void:
 	_zone_manager = zm
+
+
+func set_sim_speed(speed: float) -> void:
+	_sim_speed = speed
 
 
 func _spawn(model_path: String, red: Color, blue: Color, speed: float,
@@ -221,8 +226,7 @@ func _process(delta: float) -> void:
 		var direction := target - node.position
 		direction.y = 0.0
 		var dist := direction.length()
-		var speed := float(vehicle["speed"])
-
+		var speed := float(vehicle["speed"]) * _sim_speed
 		if dist <= maxf(0.18, speed * delta):
 			node.position = target
 			node.position.y = RoadNetwork.ROAD_Y

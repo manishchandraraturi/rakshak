@@ -22,6 +22,8 @@ const SKIN_COLORS: Array[Color] = [
 ]
 
 var _flood: float = -0.9
+var _evac_ordered: bool = false
+var _sim_speed: float = 1.0
 var _rng := RandomNumberGenerator.new()
 var _citizens: Array[Dictionary] = []
 
@@ -34,6 +36,37 @@ func _ready() -> void:
 
 func set_flood_level(level: float) -> void:
 	_flood = level
+
+
+func set_evac_ordered(ordered: bool) -> void:
+	_evac_ordered = ordered
+
+
+func set_sim_speed(speed: float) -> void:
+	_sim_speed = speed
+
+
+func get_evac_stats() -> Dictionary:
+	var sheltered := 0
+	for citizen in _citizens:
+		if String(citizen["curr_sw"]) == RoadNetwork.SHELTER_SIDEWALK_ID:
+			sheltered += 1
+	var total := _citizens.size()
+	return {
+		"total": total,
+		"sheltered": sheltered,
+		"at_risk": total - sheltered,
+	}
+
+
+func reset_citizens() -> void:
+	_evac_ordered = false
+	for citizen in _citizens:
+		citizen["fleeing"] = false
+		(citizen["evac_path"] as Array).clear()
+		var panic: Label3D = citizen["panic"]
+		if panic != null:
+			panic.visible = false
 
 
 func _build_citizens() -> void:
@@ -163,7 +196,8 @@ func _pick_sidewalk_neighbor(curr_sw: String, prev_sw: String) -> String:
 
 
 func _process(delta: float) -> void:
-	var fleeing: bool = _flood > 0.3
+	var dt := delta * _sim_speed
+	var fleeing: bool = _evac_ordered or _flood > 0.3
 	for citizen in _citizens:
 		var figure: Node3D = citizen["node"]
 		if figure == null:
@@ -188,7 +222,7 @@ func _process(delta: float) -> void:
 		var dist := direction.length()
 
 		var speed := FLEE_SPEED if fleeing else WALK_SPEED
-		if dist <= maxf(0.12, speed * delta):
+		if dist <= maxf(0.12, speed * dt):
 			figure.position.x = target.x
 			figure.position.z = target.z
 			var arrived := String(citizen["next_sw"])
@@ -207,10 +241,10 @@ func _process(delta: float) -> void:
 			else:
 				citizen["next_sw"] = _pick_sidewalk_neighbor(arrived, String(citizen["prev_sw"]))
 		else:
-			figure.position += direction.normalized() * minf(speed * delta, dist)
-			figure.rotation.y = atan2(direction.x, direction.z)
+			figure.position += direction.normalized() * minf(speed * dt, dist)
+			figure.rotation.y = atan2(-direction.x, -direction.z)
 
-		var phase: float = float(citizen["phase"]) + delta * (11.0 if fleeing else 4.6)
+		var phase: float = float(citizen["phase"]) + dt * (11.0 if fleeing else 4.6)
 		citizen["phase"] = phase
 		var swing := sin(phase) * (0.6 if fleeing else 0.32)
 		var left_leg: Node3D = citizen["left_leg"]
