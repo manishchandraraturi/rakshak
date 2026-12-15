@@ -17,9 +17,9 @@ const SPAWN_MIN := 6.0
 const SPAWN_MAX := 10.0
 const MAX_INCIDENTS := 5
 
-const CAM_DEFAULT_POS := Vector3(61, 78, 47)
-const CAM_DEFAULT_LOOK := Vector3(-3, 0, -5)
-const CAM_DEFAULT_SIZE := 102.0
+const CAM_DEFAULT_POS := Vector3(72, 54, 48)
+const CAM_DEFAULT_LOOK := Vector3(0, 0, -1)
+const CAM_DEFAULT_SIZE := 122.0
 
 const INCIDENT_TYPES: Array = [
 	{"name": "Medical Emergency", "unit": "ambulancia", "ttl": 34.0},
@@ -1105,10 +1105,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
 			_pick_zone_at(mouse.position)
 		elif mouse.pressed and mouse.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_cam_zoom = clampf(_cam_zoom - 5.0, 64.0, 118.0)
+			_cam_zoom = clampf(_cam_zoom - 5.0, 64.0, 140.0)
 			_apply_camera_transform()
 		elif mouse.pressed and mouse.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_cam_zoom = clampf(_cam_zoom + 5.0, 64.0, 118.0)
+			_cam_zoom = clampf(_cam_zoom + 5.0, 64.0, 140.0)
 			_apply_camera_transform()
 	elif event is InputEventMouseMotion:
 		_hover_zone_at((event as InputEventMouseMotion).position)
