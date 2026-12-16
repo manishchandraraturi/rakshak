@@ -2,6 +2,8 @@
 
 **Game for Good 2026 | Track 1 — Problem Statement PS01 (Rebuild India: Intelligent Cities)**
 
+Live Demo https://s-kunwar.itch.io/rakshak
+
 RAKSHAK is a real-time 3D smart-city simulation and civic decision-support prototype built in **Godot 4.8 (GL Compatibility)** paired with a local **Intel OpenVINO CPU** inference backend (**FastAPI**). Players command **Nagar-01**, a 12-zone Indian ward diorama, solving **all five PS01 urban challenges**—**flooding**, **traffic**, **water scarcity**, **drainage**, and **waste management**—while experiencing firsthand how predictive edge AI outperforms reactive rule-based crisis response.
 
 <p align="center">
