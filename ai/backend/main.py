@@ -16,6 +16,7 @@ rule-based score and marks the answer with "fallback": true.
 """
 
 from pathlib import Path
+import os
 import time
 from typing import List, Optional
 
@@ -39,6 +40,7 @@ except Exception as exc:  # noqa: BLE001 - any import problem means fallback mod
     OV_IMPORT_ERROR = "openvino import failed: {}".format(exc)
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 FEATURE_KEYS = (
@@ -110,6 +112,18 @@ except Exception as exc:  # noqa: BLE001 - start in fallback mode instead of cra
     BACKEND_ERROR = "{}: {}".format(type(exc).__name__, exc)
 
 app = FastAPI(title="RAKSHAK AI Backend", version="1.0.0")
+
+# CORS: allow the web game (Vercel) to call this API. Set ALLOWED_ORIGINS env
+# to a comma-separated list (e.g. "https://your-game.vercel.app") in production.
+# Default "*" keeps local dev and initial deploys working.
+_allowed_origins = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_allowed_origins or ["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 class RiskRequest(BaseModel):
@@ -287,4 +301,7 @@ def predict_batch(payload: BatchRequest) -> dict:
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    # PORT is provided by hosts like Render; default 8000 keeps local dev unchanged.
+    port = int(os.environ.get("PORT", "8000"))
+    # Bind 0.0.0.0 so cloud hosts can route traffic; localhost access still works.
+    uvicorn.run(app, host="0.0.0.0", port=port)

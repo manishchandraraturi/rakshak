@@ -2,7 +2,13 @@ extends Node3D
 
 ## Mission controller: camera, mood, AI risk polling, incidents, rescues, timer, HUD.
 
-const BACKEND_URL := "http://127.0.0.1:8000"
+# Localhost default keeps desktop dev working (run_all.bat / start_backend.bat).
+# For the web deploy, set the backend URL in res://backend_config.cfg:
+#   [backend]
+#   url="https://<your-render-service>.onrender.com"
+# Or override via env: RAKSHAK_BACKEND_URL=https://...
+const DEFAULT_BACKEND_URL := "http://127.0.0.1:8000"
+var backend_url: String = DEFAULT_BACKEND_URL
 const AI_POLL_INTERVAL := 1.5
 const MISSION_DURATION := 120.0
 const MAX_RESCUE_UNITS := 3
@@ -118,6 +124,7 @@ func _ready() -> void:
 	_setup_camera()
 	_setup_light_and_environment()
 	_rng.randomize()
+	_resolve_backend_url()
 
 	_http = HTTPRequest.new()
 	_http.name = "AiHttp"
@@ -615,6 +622,26 @@ func _update_alerts(delta: float) -> void:
 
 # --- AI backend -----------------------------------------------------------
 
+func _resolve_backend_url() -> void:
+	# Priority: env var > res://backend_config.cfg > localhost default.
+	# This keeps local dev working with no config, while letting the web
+	# (or desktop) build point at a deployed Render backend.
+	var env_url := OS.get_environment("RAKSHAK_BACKEND_URL").strip_edges()
+	if env_url != "":
+		backend_url = env_url
+		print("[RAKSHAK] Backend URL (env): %s" % backend_url)
+		return
+	var cfg := ConfigFile.new()
+	if cfg.load("res://backend_config.cfg") == OK:
+		var cfg_url := str(cfg.get_value("backend", "url", "")).strip_edges()
+		if cfg_url != "":
+			backend_url = cfg_url
+			print("[RAKSHAK] Backend URL (config): %s" % backend_url)
+			return
+	backend_url = DEFAULT_BACKEND_URL
+	print("[RAKSHAK] Backend URL (default): %s" % backend_url)
+
+
 func _poll_ai(delta: float) -> void:
 	if not ai_enabled:
 		ai_online = false
@@ -636,7 +663,7 @@ func _poll_ai(delta: float) -> void:
 
 	var body := JSON.stringify({"zones": zone_payload})
 	_http_busy = true
-	var err := _http.request(BACKEND_URL + "/predict-batch",
+	var err := _http.request(backend_url + "/predict-batch",
 			["Content-Type: application/json", "Connection: close"], HTTPClient.METHOD_POST, body)
 	if err != OK:
 		_http_busy = false
