@@ -3,11 +3,13 @@ extends Node3D
 ## Mission controller: camera, mood, AI risk polling, incidents, rescues, timer, HUD.
 
 # Localhost default keeps desktop dev working (run_all.bat / start_backend.bat).
-# For the web deploy, set the backend URL in res://backend_config.cfg:
+# Web builds default to the deployed Render backend.
+# Override via env: RAKSHAK_BACKEND_URL=https://...
+# Or override via res://backend_config.cfg:
 #   [backend]
 #   url="https://<your-render-service>.onrender.com"
-# Or override via env: RAKSHAK_BACKEND_URL=https://...
 const DEFAULT_BACKEND_URL := "http://127.0.0.1:8000"
+const WEB_BACKEND_URL := "https://rakshak-ai-backend-66uz.onrender.com"
 var backend_url: String = DEFAULT_BACKEND_URL
 const AI_POLL_INTERVAL := 1.5
 const MISSION_DURATION := 120.0
@@ -623,9 +625,10 @@ func _update_alerts(delta: float) -> void:
 # --- AI backend -----------------------------------------------------------
 
 func _resolve_backend_url() -> void:
-	# Priority: env var > res://backend_config.cfg > localhost default.
-	# This keeps local dev working with no config, while letting the web
-	# (or desktop) build point at a deployed Render backend.
+	# Priority: env var > res://backend_config.cfg > platform default.
+	# - Desktop/local dev: defaults to localhost (keeps existing workflow).
+	# - Web export: defaults to deployed Render backend.
+	# This means localhost is not broken, and the web build works without edits.
 	var env_url := OS.get_environment("RAKSHAK_BACKEND_URL").strip_edges()
 	if env_url != "":
 		backend_url = env_url
@@ -634,12 +637,28 @@ func _resolve_backend_url() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load("res://backend_config.cfg") == OK:
 		var cfg_url := str(cfg.get_value("backend", "url", "")).strip_edges()
-		if cfg_url != "":
+		if cfg_url != "" and not _is_localhost_url(cfg_url):
 			backend_url = cfg_url
 			print("[RAKSHAK] Backend URL (config): %s" % backend_url)
 			return
-	backend_url = DEFAULT_BACKEND_URL
-	print("[RAKSHAK] Backend URL (default): %s" % backend_url)
+		# If config is localhost but we're running as a web build, prefer the
+		# deployed backend so the exported site works out of the box.
+		if cfg_url != "" and _is_localhost_url(cfg_url) and not OS.has_feature("web"):
+			backend_url = cfg_url
+			print("[RAKSHAK] Backend URL (config/local): %s" % backend_url)
+			return
+
+	if OS.has_feature("web"):
+		backend_url = WEB_BACKEND_URL
+		print("[RAKSHAK] Backend URL (web default): %s" % backend_url)
+	else:
+		backend_url = DEFAULT_BACKEND_URL
+		print("[RAKSHAK] Backend URL (default): %s" % backend_url)
+
+
+func _is_localhost_url(url: String) -> bool:
+	var u := url.to_lower()
+	return u.contains("127.0.0.1") or u.contains("localhost")
 
 
 func _poll_ai(delta: float) -> void:

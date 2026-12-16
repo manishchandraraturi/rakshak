@@ -1,6 +1,11 @@
-.godot/
+﻿.godot/
 _external/
 *.tmp
 *.import
 __pycache__/
 ai/backend/.deps_installed
+
+# Godot web export output (generated locally; large binaries)
+/build/web/*
+!/build/web/
+!/build/web/vercel.json
