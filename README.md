@@ -163,4 +163,4 @@ Generated via `python ai/backend/benchmark.py` across **600 synthetic validation
 
 - **Sensor Retraining:** The OpenVINO IR MLP currently uses calibrated analytical weights (`rakshak_flood_risk.xml` / `.bin`) rather than historical city gauge telemetry; retraining on real municipal rain-gauge, DEM elevation, and IoT drain-sensor logs is drop-in via the same 7-feature schema.
 - **Hydrological Solver:** Flood propagation uses a uniform water plane height (`water_level`) compared against per-zone `flood_threshold` rather than a full 2D shallow-water Navier-Stokes solver, prioritizing steady 60 FPS under Compatibility rendering.
-- **Zone Hotkeys:** Zones `Z10`–`Z12` are selected by clicking their 3D markers or HUD badges (`1`–`9` map to `Z01`–`Z09`).
+- **Zone Hotkeys:** Zones `Z10`–`Z12` can be selected by clicking their 3D markers or HUD badges (`1`–`9` map to `Z01`–`Z09`).
